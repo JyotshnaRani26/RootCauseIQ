@@ -9,6 +9,11 @@ from src.config import ROLLING_WINDOW
 VALID_DIMENSIONS = ("category", "customer_state", "seller", "payment_type")
 
 
+def _sql_literal(value: str) -> str:
+    """Safely quote a SQL string literal."""
+    return "'" + str(value).replace("'", "''") + "'"
+
+
 def _build_dimension_sql(
     dimension: str,
     baseline_start: str,
@@ -16,9 +21,84 @@ def _build_dimension_sql(
     target_week: str,
     target_end: str,
     window: int,
+    filters: dict[str, str] | None = None,
 ) -> str:
-    """Build SQL that aggregates segment revenue without double counting."""
-    if dimension == "category":
+    """Build SQL that aggregates segment revenue without double counting.
+
+    When `filters` is supplied (e.g. `{"category": "health_beauty"}`), queries at
+    the `order_items` grain with many-to-one joins to `order_revenue`, `products`,
+    `product_category_name_translation`, and `main_payment` so sums stay exact.
+    """
+    if dimension not in VALID_DIMENSIONS:
+        raise ValueError(
+            f"Unsupported dimension '{dimension}'. Choose from: {VALID_DIMENSIONS}"
+        )
+
+    active_filters = filters or {}
+    for f_dim in active_filters:
+        if f_dim not in VALID_DIMENSIONS:
+            raise ValueError(
+                f"Unsupported filter dimension '{f_dim}'. Choose from: {VALID_DIMENSIONS}"
+            )
+
+    if active_filters:
+        dim_expr = {
+            "category": "COALESCE(t.product_category_name_english, p.product_category_name, 'unknown')",
+            "seller": "COALESCE(i.seller_id, 'unknown')",
+            "customer_state": "COALESCE(r.customer_state, 'unknown')",
+            "payment_type": "COALESCE(mp.payment_type, 'unknown')",
+        }
+        needs_payment = dimension == "payment_type" or "payment_type" in active_filters
+        needs_product = dimension == "category" or "category" in active_filters
+
+        cte_parts: list[str] = []
+        if needs_payment:
+            cte_parts.append("""main_payment AS (
+            SELECT
+                order_id,
+                payment_type
+            FROM (
+                SELECT
+                    order_id,
+                    payment_type,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY order_id
+                        ORDER BY payment_value DESC, payment_sequential ASC
+                    ) AS rn
+                FROM order_payments
+            )
+            WHERE rn = 1
+        )""")
+
+        join_parts = [
+            "FROM order_items i",
+            "INNER JOIN order_revenue r ON i.order_id = r.order_id",
+        ]
+        if needs_product:
+            join_parts.append("LEFT JOIN products p ON i.product_id = p.product_id")
+            join_parts.append(
+                "LEFT JOIN product_category_name_translation t "
+                "ON p.product_category_name = t.product_category_name"
+            )
+        if needs_payment:
+            join_parts.append("LEFT JOIN main_payment mp ON r.order_id = mp.order_id")
+
+        where_parts = ["r.is_valid_revenue_order"]
+        for f_dim, f_val in sorted(active_filters.items()):
+            where_parts.append(f"{dim_expr[f_dim]} = {_sql_literal(f_val)}")
+
+        cte_parts.append(
+            "base_rows AS (\n"
+            "            SELECT\n"
+            "                r.order_purchase_date,\n"
+            f"                {dim_expr[dimension]} AS segment,\n"
+            "                i.price AS revenue\n"
+            + "            " + "\n            ".join(join_parts) + "\n"
+            + "            WHERE " + "\n              AND ".join(where_parts) + "\n"
+            "        )"
+        )
+        source_cte = ",\n        ".join(cte_parts)
+    elif dimension == "category":
         source_cte = """
         base_rows AS (
             SELECT
@@ -177,6 +257,7 @@ def drill_down(
     dimension: str,
     window: int = ROLLING_WINDOW,
     top_n: int = 10,
+    filters: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Rank segment contributors for a week vs prior-N-week mean revenue.
 
@@ -184,6 +265,9 @@ def drill_down(
     - `baseline_revenue`, `target_revenue`, `change`, `pct_change`
     - `baseline_share = baseline_revenue / total_baseline`
     - `excess_change = change - (baseline_share * total_change)` (sums to ~0)
+
+    Optional `filters` restricts the drill-down to a slice (e.g.
+    `{"category": "health_beauty"}` while drilling `customer_state`).
 
     Returns both rankings (`by_actual_change` and `by_excess_change`), each
     with the tail grouped into `'other'` so totals add up exactly.
@@ -202,6 +286,7 @@ def drill_down(
         target_week=target_week,
         target_end=target_end,
         window=window,
+        filters=filters,
     )
 
     raw_rows = con.execute(sql).fetchall()
@@ -248,6 +333,7 @@ def drill_down(
     return {
         "tool": "drill_down",
         "dimension": dimension,
+        "filters": dict(filters) if filters else {},
         "target_week": target_week,
         "target_week_end": target_end,
         "baseline_start": baseline_start,

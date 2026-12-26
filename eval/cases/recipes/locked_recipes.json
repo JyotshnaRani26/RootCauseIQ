@@ -1,0 +1,240 @@
+[
+  {
+    "case_id": "case_002",
+    "split": "locked",
+    "target_week": "2018-06-04",
+    "mutations": [
+      {
+        "kind": "data_fault_duplicate_rows",
+        "strength_pct": 40
+      }
+    ]
+  },
+  {
+    "case_id": "case_004",
+    "split": "locked",
+    "target_week": "2018-02-19",
+    "mutations": [
+      {
+        "kind": "seller_stop",
+        "seller_id": "88460e8ebdecbfecb5f9601833981930"
+      }
+    ]
+  },
+  {
+    "case_id": "case_007",
+    "split": "locked",
+    "target_week": "2017-08-21",
+    "mutations": [
+      {
+        "kind": "nothing_wrong"
+      }
+    ]
+  },
+  {
+    "case_id": "case_008",
+    "split": "locked",
+    "target_week": "2018-02-05",
+    "mutations": [
+      {
+        "kind": "category_price_drop",
+        "category": "auto",
+        "strength_pct": 20
+      },
+      {
+        "kind": "basket_shrink",
+        "strength_pct": 20
+      }
+    ]
+  },
+  {
+    "case_id": "case_012",
+    "split": "locked",
+    "target_week": "2018-07-02",
+    "mutations": [
+      {
+        "kind": "category_state_collapse",
+        "category": "health_beauty",
+        "customer_state": "SP",
+        "strength_pct": 60
+      }
+    ]
+  },
+  {
+    "case_id": "case_016",
+    "split": "locked",
+    "target_week": "2018-06-25",
+    "mutations": [
+      {
+        "kind": "category_price_drop",
+        "category": "garden_tools",
+        "strength_pct": 60
+      }
+    ]
+  },
+  {
+    "case_id": "case_018",
+    "split": "locked",
+    "target_week": "2018-04-30",
+    "mutations": [
+      {
+        "kind": "nothing_wrong"
+      }
+    ]
+  },
+  {
+    "case_id": "case_020",
+    "split": "locked",
+    "target_week": "2017-04-24",
+    "mutations": [
+      {
+        "kind": "basket_shrink",
+        "strength_pct": 20
+      }
+    ]
+  },
+  {
+    "case_id": "case_027",
+    "split": "locked",
+    "target_week": "2017-10-23",
+    "mutations": [
+      {
+        "kind": "category_price_drop",
+        "category": "cool_stuff",
+        "strength_pct": 40
+      },
+      {
+        "kind": "basket_shrink",
+        "strength_pct": 40
+      }
+    ]
+  },
+  {
+    "case_id": "case_028",
+    "split": "locked",
+    "target_week": "2017-10-09",
+    "mutations": [
+      {
+        "kind": "data_fault_missing_day",
+        "target_day": "2017-10-09"
+      }
+    ]
+  },
+  {
+    "case_id": "case_030",
+    "split": "locked",
+    "target_week": "2017-09-18",
+    "mutations": [
+      {
+        "kind": "basket_shrink",
+        "strength_pct": 20
+      }
+    ]
+  },
+  {
+    "case_id": "case_032",
+    "split": "locked",
+    "target_week": "2017-07-17",
+    "mutations": [
+      {
+        "kind": "data_fault_missing_day",
+        "target_day": "2017-07-18"
+      }
+    ]
+  },
+  {
+    "case_id": "case_037",
+    "split": "locked",
+    "target_week": "2017-03-27",
+    "mutations": [
+      {
+        "kind": "nothing_wrong"
+      }
+    ]
+  },
+  {
+    "case_id": "case_039",
+    "split": "locked",
+    "target_week": "2018-08-06",
+    "mutations": [
+      {
+        "kind": "category_price_drop",
+        "category": "furniture_decor",
+        "strength_pct": 20
+      }
+    ]
+  },
+  {
+    "case_id": "case_041",
+    "split": "locked",
+    "target_week": "2018-03-05",
+    "mutations": [
+      {
+        "kind": "seller_stop",
+        "seller_id": "4a3ca9315b744ce9f8e9374361493884"
+      }
+    ]
+  },
+  {
+    "case_id": "case_042",
+    "split": "locked",
+    "target_week": "2018-04-23",
+    "mutations": [
+      {
+        "kind": "category_state_collapse",
+        "category": "furniture_decor",
+        "customer_state": "SP",
+        "strength_pct": 60
+      }
+    ]
+  },
+  {
+    "case_id": "case_043",
+    "split": "locked",
+    "target_week": "2018-06-18",
+    "mutations": [
+      {
+        "kind": "nothing_wrong"
+      }
+    ]
+  },
+  {
+    "case_id": "case_044",
+    "split": "locked",
+    "target_week": "2017-05-01",
+    "mutations": [
+      {
+        "kind": "basket_shrink",
+        "strength_pct": 60
+      }
+    ]
+  },
+  {
+    "case_id": "case_051",
+    "split": "locked",
+    "target_week": "2018-02-12",
+    "mutations": [
+      {
+        "kind": "category_price_drop",
+        "category": "bed_bath_table",
+        "strength_pct": 40
+      }
+    ]
+  },
+  {
+    "case_id": "case_056",
+    "split": "locked",
+    "target_week": "2018-03-19",
+    "mutations": [
+      {
+        "kind": "category_price_drop",
+        "category": "watches_gifts",
+        "strength_pct": 20
+      },
+      {
+        "kind": "seller_stop",
+        "seller_id": "955fee9216a65b617aa5c0531780ce60"
+      }
+    ]
+  }
+]

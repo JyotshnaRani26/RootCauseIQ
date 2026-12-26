@@ -1,0 +1,1660 @@
+{
+  "split": "build",
+  "case_count": 40,
+  "always_pick": {
+    "total_cases": 40,
+    "problem_cases": 32,
+    "nothing_wrong_cases": 8,
+    "top_1_full": 0,
+    "top_1_partial": 2,
+    "top_1_rate": 0.0,
+    "top_3_full": 3,
+    "top_3_partial": 3,
+    "top_3_rate": 0.0938,
+    "false_alarms": 8,
+    "false_alarm_rate": 1.0,
+    "missed_problems": 0,
+    "missed_problem_rate": 0.0,
+    "category_state_collapse": {
+      "count": 6,
+      "top_1_full_hits": 0,
+      "top_1_partial_hits": 1,
+      "top_3_full_hits": 0,
+      "top_3_partial_hits": 1
+    },
+    "two_causes": {
+      "count": 5,
+      "top_1_found_both": 0,
+      "top_1_found_one": 1,
+      "top_1_found_none": 4,
+      "top_3_found_both": 0,
+      "top_3_found_one": 2,
+      "top_3_found_none": 3,
+      "top_3_found_one_including_partial": 2,
+      "top_3_found_both_including_partial": 0
+    },
+    "by_scenario": {
+      "basket_shrink": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      "category_price_drop": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 2,
+        "top_3_partial": 0,
+        "top_3_rate": 0.4,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      "category_state_collapse": {
+        "count": 6,
+        "top_1_full": 0,
+        "top_1_partial": 1,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 1,
+        "top_3_rate": 0.0,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      "data_fault": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      "nothing_wrong": {
+        "count": 8,
+        "false_alarms": 8,
+        "false_alarm_rate": 1.0
+      },
+      "seller_stop": {
+        "count": 6,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 1,
+        "top_3_partial": 0,
+        "top_3_rate": 0.1667,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      "two_causes": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 1,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 2,
+        "top_3_rate": 0.0,
+        "missed": 0,
+        "missed_rate": 0.0
+      }
+    },
+    "by_impact_bucket": {
+      "<2%": {
+        "count": 12,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 2,
+        "top_3_partial": 1,
+        "top_3_rate": 0.1667,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      "2%-5%": {
+        "count": 12,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 1,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0833,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      "5%-10%": {
+        "count": 3,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 2,
+        "top_3_rate": 0.0,
+        "missed": 0,
+        "missed_rate": 0.0
+      },
+      ">=10%": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 0,
+        "missed_rate": 0.0
+      }
+    },
+    "per_case": [
+      {
+        "case_id": "case_001",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.8,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_003",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 19.98,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_005",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.04,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_006",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "5%-10%",
+        "abs_revenue_delta_pct": 7.85,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "partial",
+        "top_3_status": "partial",
+        "cause_statuses_top1": [
+          "miss",
+          "full"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "full"
+        ],
+        "two_causes_top1_full_count": 1,
+        "two_causes_top3_full_count": 1,
+        "two_causes_top1_any_count": 1,
+        "two_causes_top3_any_count": 1
+      },
+      {
+        "case_id": "case_009",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.19,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_010",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_011",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_013",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 21.32,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_014",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "5%-10%",
+        "abs_revenue_delta_pct": 9.18,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "partial",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "full",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 1,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 1
+      },
+      {
+        "case_id": "case_015",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.92,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_017",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.76,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_019",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_021",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.09,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_022",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 62.04,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_023",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.83,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_024",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 4.88,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_025",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.94,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_026",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.75,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "full",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "full"
+        ]
+      },
+      {
+        "case_id": "case_029",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.03,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_031",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.29,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_033",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_034",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.91,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_035",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 28.57,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_036",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.78,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_038",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 4.04,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_040",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.09,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_045",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_046",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.69,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "partial",
+        "top_3_status": "partial",
+        "cause_statuses_top1": [
+          "partial"
+        ],
+        "cause_statuses_top3": [
+          "partial"
+        ]
+      },
+      {
+        "case_id": "case_047",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_048",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.32,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_049",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.9,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_050",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.19,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_052",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.59,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_053",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.51,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "full",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "full"
+        ]
+      },
+      {
+        "case_id": "case_054",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 20.11,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_055",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_057",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "5%-10%",
+        "abs_revenue_delta_pct": 5.96,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_058",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.64,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_059",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": true,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_060",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 4.95,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "full",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "full"
+        ]
+      }
+    ]
+  },
+  "gated": {
+    "total_cases": 40,
+    "problem_cases": 32,
+    "nothing_wrong_cases": 8,
+    "top_1_full": 0,
+    "top_1_partial": 0,
+    "top_1_rate": 0.0,
+    "top_3_full": 0,
+    "top_3_partial": 0,
+    "top_3_rate": 0.0,
+    "false_alarms": 0,
+    "false_alarm_rate": 0.0,
+    "missed_problems": 29,
+    "missed_problem_rate": 0.9062,
+    "category_state_collapse": {
+      "count": 6,
+      "top_1_full_hits": 0,
+      "top_1_partial_hits": 0,
+      "top_3_full_hits": 0,
+      "top_3_partial_hits": 0
+    },
+    "two_causes": {
+      "count": 5,
+      "top_1_found_both": 0,
+      "top_1_found_one": 0,
+      "top_1_found_none": 5,
+      "top_3_found_both": 0,
+      "top_3_found_one": 0,
+      "top_3_found_none": 5,
+      "top_3_found_one_including_partial": 0,
+      "top_3_found_both_including_partial": 0
+    },
+    "by_scenario": {
+      "basket_shrink": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 5,
+        "missed_rate": 1.0
+      },
+      "category_price_drop": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 5,
+        "missed_rate": 1.0
+      },
+      "category_state_collapse": {
+        "count": 6,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 6,
+        "missed_rate": 1.0
+      },
+      "data_fault": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 2,
+        "missed_rate": 0.4
+      },
+      "nothing_wrong": {
+        "count": 8,
+        "false_alarms": 0,
+        "false_alarm_rate": 0.0
+      },
+      "seller_stop": {
+        "count": 6,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 6,
+        "missed_rate": 1.0
+      },
+      "two_causes": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_partial": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 5,
+        "missed_rate": 1.0
+      }
+    },
+    "by_impact_bucket": {
+      "<2%": {
+        "count": 12,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 12,
+        "missed_rate": 1.0
+      },
+      "2%-5%": {
+        "count": 12,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 12,
+        "missed_rate": 1.0
+      },
+      "5%-10%": {
+        "count": 3,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 3,
+        "missed_rate": 1.0
+      },
+      ">=10%": {
+        "count": 5,
+        "top_1_full": 0,
+        "top_1_rate": 0.0,
+        "top_3_full": 0,
+        "top_3_partial": 0,
+        "top_3_rate": 0.0,
+        "missed": 2,
+        "missed_rate": 0.4
+      }
+    },
+    "per_case": [
+      {
+        "case_id": "case_001",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.8,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_003",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 19.98,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_005",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.04,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_006",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "5%-10%",
+        "abs_revenue_delta_pct": 7.85,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_009",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.19,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_010",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_011",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_013",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 21.32,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_014",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "5%-10%",
+        "abs_revenue_delta_pct": 9.18,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_015",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.92,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_017",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.76,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_019",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_021",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.09,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_022",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 62.04,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_023",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.83,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_024",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 4.88,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_025",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.94,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_026",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.75,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_029",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.03,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_031",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.29,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_033",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_034",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.91,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_035",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 28.57,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_036",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.78,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_038",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 4.04,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_040",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.09,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_045",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_046",
+        "scenario": "category_state_collapse",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.69,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_047",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_048",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.32,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_049",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.9,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_050",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.19,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_052",
+        "scenario": "basket_shrink",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 2.59,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_053",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.51,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_054",
+        "scenario": "data_fault",
+        "is_problem": true,
+        "impact_bucket": ">=10%",
+        "abs_revenue_delta_pct": 20.11,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_055",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_057",
+        "scenario": "two_causes",
+        "is_problem": true,
+        "impact_bucket": "5%-10%",
+        "abs_revenue_delta_pct": 5.96,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss",
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss",
+          "miss"
+        ],
+        "two_causes_top1_full_count": 0,
+        "two_causes_top3_full_count": 0,
+        "two_causes_top1_any_count": 0,
+        "two_causes_top3_any_count": 0
+      },
+      {
+        "case_id": "case_058",
+        "scenario": "seller_stop",
+        "is_problem": true,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 1.64,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      },
+      {
+        "case_id": "case_059",
+        "scenario": "nothing_wrong",
+        "is_problem": false,
+        "impact_bucket": "<2%",
+        "abs_revenue_delta_pct": 0.0,
+        "false_alarm": false,
+        "missed_problem": false,
+        "top_1_status": null,
+        "top_3_status": null,
+        "cause_statuses_top1": [],
+        "cause_statuses_top3": []
+      },
+      {
+        "case_id": "case_060",
+        "scenario": "category_price_drop",
+        "is_problem": true,
+        "impact_bucket": "2%-5%",
+        "abs_revenue_delta_pct": 4.95,
+        "false_alarm": false,
+        "missed_problem": true,
+        "top_1_status": "miss",
+        "top_3_status": "miss",
+        "cause_statuses_top1": [
+          "miss"
+        ],
+        "cause_statuses_top3": [
+          "miss"
+        ]
+      }
+    ]
+  }
+}

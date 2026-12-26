@@ -1,0 +1,1097 @@
+[
+  {
+    "case_id": "case_001",
+    "split": "build",
+    "target_week": "2017-04-10",
+    "scenario": "basket_shrink",
+    "causes": [
+      {
+        "cause_type": "basket_shrink",
+        "segments": [],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 58425.53,
+    "mutated_week_revenue": 57958.77,
+    "revenue_delta_brl": -466.76,
+    "revenue_delta_pct": -0.8,
+    "prior_8w_median": 80352.48,
+    "robust_score_before": -1.3,
+    "robust_score_after": -1.33,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_003",
+    "split": "build",
+    "target_week": "2017-12-04",
+    "scenario": "data_fault",
+    "causes": [
+      {
+        "cause_type": "data_fault",
+        "sub_type": "duplicate_rows",
+        "segments": [],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 222005.71,
+    "mutated_week_revenue": 266370.37,
+    "revenue_delta_brl": 44364.66,
+    "revenue_delta_pct": 19.98,
+    "prior_8w_median": 160877.82,
+    "robust_score_before": 2.62,
+    "robust_score_after": 4.52,
+    "is_flagged_before": false,
+    "is_flagged_after": true
+  },
+  {
+    "case_id": "case_005",
+    "split": "build",
+    "target_week": "2018-04-16",
+    "scenario": "category_state_collapse",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "bed_bath_table"
+          },
+          {
+            "dimension": "customer_state",
+            "segment": "SP"
+          }
+        ],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 234235.15,
+    "mutated_week_revenue": 231800.89,
+    "revenue_delta_brl": -2434.26,
+    "revenue_delta_pct": -1.04,
+    "prior_8w_median": 226805.98,
+    "robust_score_before": 0.77,
+    "robust_score_after": 0.52,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_006",
+    "split": "build",
+    "target_week": "2017-06-05",
+    "scenario": "two_causes",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "computers_accessories"
+          }
+        ],
+        "strength_pct": 40
+      },
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "7e93a43ef30c4f03f38b393420bc753a"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 108364.7,
+    "mutated_week_revenue": 99860.38,
+    "revenue_delta_brl": -8504.32,
+    "revenue_delta_pct": -7.85,
+    "prior_8w_median": 106717.93,
+    "robust_score_before": 0.09,
+    "robust_score_after": -0.39,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_009",
+    "split": "build",
+    "target_week": "2018-01-15",
+    "scenario": "seller_stop",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "fa1c13f2614d7b5c4749cbc52fecda94"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 222327.85,
+    "mutated_week_revenue": 217468.55,
+    "revenue_delta_brl": -4859.3,
+    "revenue_delta_pct": -2.19,
+    "prior_8w_median": 205409.21,
+    "robust_score_before": 0.24,
+    "robust_score_after": 0.17,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_010",
+    "split": "build",
+    "target_week": "2017-07-10",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 113511.28,
+    "mutated_week_revenue": 113511.28,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 107410.07,
+    "robust_score_before": 0.52,
+    "robust_score_after": 0.52,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_011",
+    "split": "build",
+    "target_week": "2018-07-09",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 156090.8,
+    "mutated_week_revenue": 156090.8,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 188716.74,
+    "robust_score_before": -0.94,
+    "robust_score_after": -0.94,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_013",
+    "split": "build",
+    "target_week": "2018-04-09",
+    "scenario": "data_fault",
+    "causes": [
+      {
+        "cause_type": "data_fault",
+        "sub_type": "missing_day",
+        "segments": [],
+        "target_day": "2018-04-09"
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 231300.38,
+    "mutated_week_revenue": 181991.65,
+    "revenue_delta_brl": -49308.73,
+    "revenue_delta_pct": -21.32,
+    "prior_8w_median": 222394.99,
+    "robust_score_before": 0.59,
+    "robust_score_after": -2.66,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_014",
+    "split": "build",
+    "target_week": "2017-06-19",
+    "scenario": "two_causes",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "bed_bath_table"
+          }
+        ],
+        "strength_pct": 60
+      },
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "b1b3948701c5c72445495bd161b83a4c"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": 60,
+    "original_week_revenue": 87484.03,
+    "mutated_week_revenue": 79452.83,
+    "revenue_delta_brl": -8031.2,
+    "revenue_delta_pct": -9.18,
+    "prior_8w_median": 110330.18,
+    "robust_score_before": -2.25,
+    "robust_score_after": -3.04,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_015",
+    "split": "build",
+    "target_week": "2017-11-13",
+    "scenario": "category_price_drop",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "computers_accessories"
+          }
+        ],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 174498.91,
+    "mutated_week_revenue": 169407.17,
+    "revenue_delta_brl": -5091.74,
+    "revenue_delta_pct": -2.92,
+    "prior_8w_median": 144258.35,
+    "robust_score_before": 2.51,
+    "robust_score_after": 2.09,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_017",
+    "split": "build",
+    "target_week": "2017-04-03",
+    "scenario": "category_state_collapse",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "bed_bath_table"
+          },
+          {
+            "dimension": "customer_state",
+            "segment": "SP"
+          }
+        ],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 93480.27,
+    "mutated_week_revenue": 92766.32,
+    "revenue_delta_brl": -713.95,
+    "revenue_delta_pct": -0.76,
+    "prior_8w_median": 76973.5,
+    "robust_score_before": 1.38,
+    "robust_score_after": 1.32,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_019",
+    "split": "build",
+    "target_week": "2018-04-02",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 226498.8,
+    "mutated_week_revenue": 226498.8,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 213762.02,
+    "robust_score_before": 0.72,
+    "robust_score_after": 0.72,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_021",
+    "split": "build",
+    "target_week": "2018-08-13",
+    "scenario": "category_state_collapse",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "baby"
+          },
+          {
+            "dimension": "customer_state",
+            "segment": "SP"
+          }
+        ],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 244675.59,
+    "mutated_week_revenue": 242019.38,
+    "revenue_delta_brl": -2656.21,
+    "revenue_delta_pct": -1.09,
+    "prior_8w_median": 205679.26,
+    "robust_score_before": 0.63,
+    "robust_score_after": 0.59,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_022",
+    "split": "build",
+    "target_week": "2017-03-20",
+    "scenario": "data_fault",
+    "causes": [
+      {
+        "cause_type": "data_fault",
+        "sub_type": "duplicate_rows",
+        "segments": [],
+        "strength_pct": 60
+      }
+    ],
+    "strength_pct": 60,
+    "original_week_revenue": 84532.38,
+    "mutated_week_revenue": 136980.35,
+    "revenue_delta_brl": 52447.97,
+    "revenue_delta_pct": 62.04,
+    "prior_8w_median": 71184.21,
+    "robust_score_before": 0.9,
+    "robust_score_after": 4.43,
+    "is_flagged_before": false,
+    "is_flagged_after": true
+  },
+  {
+    "case_id": "case_023",
+    "split": "build",
+    "target_week": "2017-09-11",
+    "scenario": "two_causes",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "furniture_decor"
+          }
+        ],
+        "strength_pct": 20
+      },
+      {
+        "cause_type": "basket_shrink",
+        "segments": [],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 159117.27,
+    "mutated_week_revenue": 154611.06,
+    "revenue_delta_brl": -4506.21,
+    "revenue_delta_pct": -2.83,
+    "prior_8w_median": 122343.4,
+    "robust_score_before": 3.38,
+    "robust_score_after": 2.96,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_024",
+    "split": "build",
+    "target_week": "2018-02-26",
+    "scenario": "basket_shrink",
+    "causes": [
+      {
+        "cause_type": "basket_shrink",
+        "segments": [],
+        "strength_pct": 60
+      }
+    ],
+    "strength_pct": 60,
+    "original_week_revenue": 258955.4,
+    "mutated_week_revenue": 246317.63,
+    "revenue_delta_brl": -12637.77,
+    "revenue_delta_pct": -4.88,
+    "prior_8w_median": 206168.17,
+    "robust_score_before": 2.86,
+    "robust_score_after": 2.17,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_025",
+    "split": "build",
+    "target_week": "2017-08-07",
+    "scenario": "basket_shrink",
+    "causes": [
+      {
+        "cause_type": "basket_shrink",
+        "segments": [],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 127068.88,
+    "mutated_week_revenue": 123337.29,
+    "revenue_delta_brl": -3731.59,
+    "revenue_delta_pct": -2.94,
+    "prior_8w_median": 108665.88,
+    "robust_score_before": 1.33,
+    "robust_score_after": 1.06,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_026",
+    "split": "build",
+    "target_week": "2017-06-26",
+    "scenario": "category_price_drop",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "watches_gifts"
+          }
+        ],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 93269.81,
+    "mutated_week_revenue": 91633.03,
+    "revenue_delta_brl": -1636.78,
+    "revenue_delta_pct": -1.75,
+    "prior_8w_median": 110330.18,
+    "robust_score_before": -1.68,
+    "robust_score_after": -1.84,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_029",
+    "split": "build",
+    "target_week": "2018-01-08",
+    "scenario": "seller_stop",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "da8622b14eb17ae2831f4ac5b9dab84a"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 237543.18,
+    "mutated_week_revenue": 232727.98,
+    "revenue_delta_brl": -4815.2,
+    "revenue_delta_pct": -2.03,
+    "prior_8w_median": 185982.58,
+    "robust_score_before": 0.75,
+    "robust_score_after": 0.68,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_031",
+    "split": "build",
+    "target_week": "2017-05-29",
+    "scenario": "basket_shrink",
+    "causes": [
+      {
+        "cause_type": "basket_shrink",
+        "segments": [],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 115255.87,
+    "mutated_week_revenue": 112614.9,
+    "revenue_delta_brl": -2640.97,
+    "revenue_delta_pct": -2.29,
+    "prior_8w_median": 97310.23,
+    "robust_score_before": 0.92,
+    "robust_score_after": 0.79,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_033",
+    "split": "build",
+    "target_week": "2017-10-16",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 163576.04,
+    "mutated_week_revenue": 163576.04,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 144236.25,
+    "robust_score_before": 0.97,
+    "robust_score_after": 0.97,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_034",
+    "split": "build",
+    "target_week": "2018-06-11",
+    "scenario": "seller_stop",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "1025f0e2d44d7041d6cf58b6550e0bfa"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 220123.04,
+    "mutated_week_revenue": 215912.35,
+    "revenue_delta_brl": -4210.69,
+    "revenue_delta_pct": -1.91,
+    "prior_8w_median": 235357.27,
+    "robust_score_before": -0.38,
+    "robust_score_after": -0.48,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_035",
+    "split": "build",
+    "target_week": "2017-09-25",
+    "scenario": "data_fault",
+    "causes": [
+      {
+        "cause_type": "data_fault",
+        "sub_type": "duplicate_rows",
+        "segments": [],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 145486.36,
+    "mutated_week_revenue": 187048.65,
+    "revenue_delta_brl": 41562.29,
+    "revenue_delta_pct": 28.57,
+    "prior_8w_median": 127855.55,
+    "robust_score_before": 1.98,
+    "robust_score_after": 6.66,
+    "is_flagged_before": false,
+    "is_flagged_after": true
+  },
+  {
+    "case_id": "case_036",
+    "split": "build",
+    "target_week": "2017-07-31",
+    "scenario": "category_state_collapse",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "housewares"
+          },
+          {
+            "dimension": "customer_state",
+            "segment": "SP"
+          }
+        ],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 120317.08,
+    "mutated_week_revenue": 119377.98,
+    "revenue_delta_brl": -939.1,
+    "revenue_delta_pct": -0.78,
+    "prior_8w_median": 107410.07,
+    "robust_score_before": 1.47,
+    "robust_score_after": 1.36,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_038",
+    "split": "build",
+    "target_week": "2018-07-30",
+    "scenario": "two_causes",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "musical_instruments"
+          },
+          {
+            "dimension": "customer_state",
+            "segment": "SP"
+          }
+        ],
+        "strength_pct": 60
+      },
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "53243585a1d6dc2643021fd1853d8905"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": 60,
+    "original_week_revenue": 274389.78,
+    "mutated_week_revenue": 263311.13,
+    "revenue_delta_brl": -11078.65,
+    "revenue_delta_pct": -4.04,
+    "prior_8w_median": 197988.09,
+    "robust_score_before": 2.36,
+    "robust_score_after": 2.02,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_040",
+    "split": "build",
+    "target_week": "2017-04-17",
+    "scenario": "category_state_collapse",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "toys"
+          },
+          {
+            "dimension": "customer_state",
+            "segment": "MG"
+          }
+        ],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 86065.68,
+    "mutated_week_revenue": 85985.78,
+    "revenue_delta_brl": -79.9,
+    "revenue_delta_pct": -0.09,
+    "prior_8w_median": 80352.48,
+    "robust_score_before": 0.34,
+    "robust_score_after": 0.33,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_045",
+    "split": "build",
+    "target_week": "2017-07-03",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 106455.44,
+    "mutated_week_revenue": 106455.44,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 110330.18,
+    "robust_score_before": -0.38,
+    "robust_score_after": -0.38,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_046",
+    "split": "build",
+    "target_week": "2017-12-25",
+    "scenario": "category_state_collapse",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "health_beauty"
+          },
+          {
+            "dimension": "customer_state",
+            "segment": "SP"
+          }
+        ],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 101394.9,
+    "mutated_week_revenue": 100693.36,
+    "revenue_delta_brl": -701.54,
+    "revenue_delta_pct": -0.69,
+    "prior_8w_median": 181655.81,
+    "robust_score_before": -1.37,
+    "robust_score_after": -1.38,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_047",
+    "split": "build",
+    "target_week": "2018-01-29",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 195624.46,
+    "mutated_week_revenue": 195624.46,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 200057.9,
+    "robust_score_before": -0.14,
+    "robust_score_after": -0.14,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_048",
+    "split": "build",
+    "target_week": "2017-08-14",
+    "scenario": "seller_stop",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "1f50f920176fa81dab994f9023523100"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 123999.82,
+    "mutated_week_revenue": 121124.62,
+    "revenue_delta_brl": -2875.2,
+    "revenue_delta_pct": -2.32,
+    "prior_8w_median": 112193.81,
+    "robust_score_before": 0.96,
+    "robust_score_after": 0.73,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_049",
+    "split": "build",
+    "target_week": "2017-12-18",
+    "scenario": "category_price_drop",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "housewares"
+          }
+        ],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 129517.52,
+    "mutated_week_revenue": 128354.89,
+    "revenue_delta_brl": -1162.63,
+    "revenue_delta_pct": -0.9,
+    "prior_8w_median": 181655.81,
+    "robust_score_before": -0.89,
+    "robust_score_after": -0.91,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_050",
+    "split": "build",
+    "target_week": "2017-07-24",
+    "scenario": "category_price_drop",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "bed_bath_table"
+          }
+        ],
+        "strength_pct": 20
+      }
+    ],
+    "strength_pct": 20,
+    "original_week_revenue": 110876.33,
+    "mutated_week_revenue": 108449.42,
+    "revenue_delta_brl": -2426.91,
+    "revenue_delta_pct": -2.19,
+    "prior_8w_median": 107410.07,
+    "robust_score_before": 0.34,
+    "robust_score_after": 0.1,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_052",
+    "split": "build",
+    "target_week": "2017-09-04",
+    "scenario": "basket_shrink",
+    "causes": [
+      {
+        "cause_type": "basket_shrink",
+        "segments": [],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 132312.21,
+    "mutated_week_revenue": 128883.4,
+    "revenue_delta_brl": -3428.81,
+    "revenue_delta_pct": -2.59,
+    "prior_8w_median": 120502.03,
+    "robust_score_before": 1.18,
+    "robust_score_after": 0.83,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_053",
+    "split": "build",
+    "target_week": "2018-07-16",
+    "scenario": "seller_stop",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "4869f7a5dfa277a7dca6462dcf3b52b2"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 219433.63,
+    "mutated_week_revenue": 216121.13,
+    "revenue_delta_brl": -3312.5,
+    "revenue_delta_pct": -1.51,
+    "prior_8w_median": 184067.81,
+    "robust_score_before": 0.99,
+    "robust_score_after": 0.9,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_054",
+    "split": "build",
+    "target_week": "2017-06-12",
+    "scenario": "data_fault",
+    "causes": [
+      {
+        "cause_type": "data_fault",
+        "sub_type": "missing_day",
+        "segments": [],
+        "target_day": "2017-06-14"
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 101659.11,
+    "mutated_week_revenue": 81217.44,
+    "revenue_delta_brl": -20441.67,
+    "revenue_delta_pct": -20.11,
+    "prior_8w_median": 110330.18,
+    "robust_score_before": -0.82,
+    "robust_score_after": -2.76,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_055",
+    "split": "build",
+    "target_week": "2017-12-11",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 188812.7,
+    "mutated_week_revenue": 188812.7,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 169037.48,
+    "robust_score_before": 0.46,
+    "robust_score_after": 0.46,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_057",
+    "split": "build",
+    "target_week": "2018-05-14",
+    "scenario": "two_causes",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "housewares"
+          }
+        ],
+        "strength_pct": 40
+      },
+      {
+        "cause_type": "basket_shrink",
+        "segments": [],
+        "strength_pct": 40
+      }
+    ],
+    "strength_pct": 40,
+    "original_week_revenue": 258678.17,
+    "mutated_week_revenue": 243252.43,
+    "revenue_delta_brl": -15425.74,
+    "revenue_delta_pct": -5.96,
+    "prior_8w_median": 232767.77,
+    "robust_score_before": 3.5,
+    "robust_score_after": 1.42,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_058",
+    "split": "build",
+    "target_week": "2018-01-01",
+    "scenario": "seller_stop",
+    "causes": [
+      {
+        "cause_type": "segment_drop",
+        "segments": [
+          {
+            "dimension": "seller",
+            "segment": "7ddcbb64b5bc1ef36ca8c151f6ec77df"
+          }
+        ],
+        "strength_pct": 100
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 183152.45,
+    "mutated_week_revenue": 180140.62,
+    "revenue_delta_brl": -3011.83,
+    "revenue_delta_pct": -1.64,
+    "prior_8w_median": 181655.81,
+    "robust_score_before": 0.02,
+    "robust_score_after": -0.02,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_059",
+    "split": "build",
+    "target_week": "2017-11-06",
+    "scenario": "nothing_wrong",
+    "causes": [
+      {
+        "cause_type": "nothing_wrong",
+        "segments": []
+      }
+    ],
+    "strength_pct": null,
+    "original_week_revenue": 158179.59,
+    "mutated_week_revenue": 158179.59,
+    "revenue_delta_brl": 0.0,
+    "revenue_delta_pct": 0.0,
+    "prior_8w_median": 144258.35,
+    "robust_score_before": 1.15,
+    "robust_score_after": 1.15,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  },
+  {
+    "case_id": "case_060",
+    "split": "build",
+    "target_week": "2018-01-22",
+    "scenario": "category_price_drop",
+    "causes": [
+      {
+        "cause_type": "price_drop",
+        "segments": [
+          {
+            "dimension": "category",
+            "segment": "bed_bath_table"
+          }
+        ],
+        "strength_pct": 60
+      }
+    ],
+    "strength_pct": 60,
+    "original_week_revenue": 211303.09,
+    "mutated_week_revenue": 200836.8,
+    "revenue_delta_brl": -10466.29,
+    "revenue_delta_pct": -4.95,
+    "prior_8w_median": 205409.21,
+    "robust_score_before": 0.15,
+    "robust_score_after": -0.11,
+    "is_flagged_before": false,
+    "is_flagged_after": false
+  }
+]
