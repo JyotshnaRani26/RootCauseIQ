@@ -1,0 +1,14 @@
+# Project rules and secrets
+AGENTS.md
+.env
+
+# Raw data and generated local database
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+
+# Python virtual environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
