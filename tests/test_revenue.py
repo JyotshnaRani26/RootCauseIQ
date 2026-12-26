@@ -182,7 +182,7 @@ def test_weekly_series_matches_raw_csv_pandas(raw_data):
 
     # Monday-start week floor.
     valid["week_start"] = valid["order_purchase_date"] - pd.to_timedelta(
-        valid["order_purchase_date"].dt.dayofweek, unit="D"
+        valid["order_purchase_date"].dt.day_of_week, unit="D"
     )
     expected = (
         valid.groupby("week_start", as_index=False)
@@ -201,7 +201,7 @@ def test_weekly_series_matches_raw_csv_pandas(raw_data):
     assert len(expected) == 82
     assert actual["week_start"].iloc[0] == START_DATE
     assert actual["week_end"].iloc[-1] == END_DATE
-    assert (actual["week_start"].dt.dayofweek == 0).all()
+    assert (actual["week_start"].dt.day_of_week == 0).all()
     assert (actual["week_end"] - actual["week_start"] == pd.Timedelta(days=6)).all()
     assert (actual["week_start"].diff().dropna() == pd.Timedelta(days=7)).all()
 
@@ -226,7 +226,7 @@ def test_rolling_8w_score_formula_independent(raw_data):
         & (merged["order_purchase_date"] <= END_DATE)
     ].copy()
     valid["week_start"] = valid["order_purchase_date"] - pd.to_timedelta(
-        valid["order_purchase_date"].dt.dayofweek, unit="D"
+        valid["order_purchase_date"].dt.day_of_week, unit="D"
     )
     weekly = valid.groupby("week_start")["price"].sum().sort_index()
 
