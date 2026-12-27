@@ -1,5 +1,5 @@
 {
-  "finding": "Data fault: 1 missing calendar day (2018-04-09) with zero valid orders during target week 2018-04-09.",
+  "finding": "Target week revenue of 181,991.65 BRL is 18.17% below the prior 8-week median, accompanied by 1 missing day (2018-04-09) in the target window.",
   "predicted_cause_type": "data_fault",
   "top_1": {
     "dimension": "data_quality",
@@ -13,21 +13,28 @@
   ],
   "ranked_causes": [
     {
-      "cause_type": "missing_days",
+      "cause_type": "data_fault",
       "dimension": "data_quality",
       "segment": "missing_days",
       "estimated_impact_brl": 0.0,
-      "reason": "1 calendar day (2018-04-09) has zero valid orders."
+      "reason": "Check data identified 1 missing day (2018-04-09) with zero orders during the target window."
     }
   ],
   "attribution_summary": {
-    "total_change_vs_baseline_brl": -40403.34,
+    "total_change_vs_baseline_brl": -40403.33,
     "attributed_impact_brl": 0.0,
-    "remaining_change_brl": -40403.34
+    "remaining_change_brl": -40403.33
   },
   "evidence": [
     {
-      "claim": "Target week has 1 missing calendar day with zero valid orders (2018-04-09).",
+      "claim": "Target week revenue is 181,991.65 BRL, which is 40,403.33 BRL (-18.17%) below the prior 8-week median of 222,394.98 BRL.",
+      "tool": "compare_periods",
+      "sql": {
+        "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2018-02-12',\n            DATE '2018-04-09',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-04-15'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
+      }
+    },
+    {
+      "claim": "Check data found 1 missing day (2018-04-09) in the target window.",
       "tool": "check_data",
       "sql": {
         "missing_days": "WITH spine AS (\n        SELECT gs.day::DATE AS day\n        FROM GENERATE_SERIES(\n            DATE '2018-04-09',\n            DATE '2018-04-15',\n            INTERVAL 1 DAY\n        ) AS gs(day)\n    ),\n    daily AS (\n        SELECT\n            order_purchase_date AS day,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-04-09' AND DATE '2018-04-15'\n        GROUP BY order_purchase_date\n    )\n    SELECT\n        s.day,\n        COALESCE(d.orders, 0) AS orders,\n        COALESCE(d.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN daily d USING (day)\n    WHERE COALESCE(d.orders, 0) = 0\n    ORDER BY s.day",
@@ -44,24 +51,18 @@
         "target_window_order_items_duplicates": "WITH window_items AS (\n        SELECT i.*\n        FROM order_items i\n        INNER JOIN orders o ON i.order_id = o.order_id\n        WHERE CAST(o.order_purchase_timestamp AS DATE)\n            BETWEEN DATE '2018-04-09' AND DATE '2018-04-15'\n    )\n    SELECT\n        COUNT(*) AS total_rows,\n        (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, order_item_id FROM window_items)) AS distinct_keys,\n        (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM window_items)) AS distinct_rows\n    FROM window_items",
         "target_window_duplicate_revenue_brl": "WITH dup_groups AS (\n        SELECT\n            i.order_id,\n            i.order_item_id,\n            COUNT(*) AS row_cnt,\n            MAX(i.price) AS unit_price\n        FROM order_items i\n        INNER JOIN orders o ON i.order_id = o.order_id\n        WHERE o.order_status NOT IN ('canceled', 'unavailable')\n          AND CAST(o.order_purchase_timestamp AS DATE)\n              BETWEEN DATE '2018-04-09' AND DATE '2018-04-15'\n        GROUP BY i.order_id, i.order_item_id\n        HAVING COUNT(*) > 1\n    )\n    SELECT COALESCE(SUM((row_cnt - 1) * unit_price), 0.0) AS duplicate_revenue_brl\n    FROM dup_groups"
       }
-    },
-    {
-      "claim": "Target week revenue is 181,991.65 BRL versus prior 8-week mean of 220,905.47 BRL.",
-      "tool": "compare_periods",
-      "sql": {
-        "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2018-02-12',\n            DATE '2018-04-09',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-04-15'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
-      }
     }
   ],
   "confidence": "high",
-  "what_cannot_be_told": "The exact baseline revenue of the missing day prior to its omission cannot be determined from the database.",
-  "tool_steps_used": 5,
+  "what_cannot_be_told": "The exact revenue that would have been recorded on the missing day (2018-04-09) had data been complete.",
+  "tool_steps_used": 6,
   "tools_called": [
     "compare_periods",
     "check_data",
-    "split_metric",
     "scan_segments",
-    "check_basket_and_price"
+    "check_basket_and_price",
+    "split_metric",
+    "drill_down"
   ],
   "tool_results": [
     {
@@ -95,11 +96,11 @@
           205665.34,
           226498.8
         ],
-        "prior_8w_median": 222394.99,
+        "prior_8w_median": 222394.98,
         "prior_8w_mean": 220905.47,
         "prior_8w_mad": 10226.97,
         "prior_8w_scaled_mad": 15162.51,
-        "diff_vs_median": -40403.34,
+        "diff_vs_median": -40403.33,
         "pct_diff_vs_median": -18.17,
         "diff_vs_mean": -38913.82,
         "pct_diff_vs_mean": -17.62,
@@ -126,8 +127,8 @@
     {
       "tool": "check_data",
       "args": {
-        "end_date": "2018-04-15",
-        "start_date": "2018-04-09"
+        "start_date": "2018-04-09",
+        "end_date": "2018-04-15"
       },
       "result": {
         "tool": "check_data",
@@ -279,41 +280,6 @@
       }
     },
     {
-      "tool": "split_metric",
-      "args": {
-        "target_week": "2018-04-09"
-      },
-      "result": {
-        "tool": "split_metric",
-        "method": "symmetric_midpoint",
-        "target_week": "2018-04-09",
-        "target_week_end": "2018-04-15",
-        "baseline_start": "2018-02-12",
-        "baseline_end": "2018-04-08",
-        "window": 8,
-        "baseline": {
-          "revenue": 220905.46625000308,
-          "orders": 1650.875,
-          "aov": 133.8111403043859
-        },
-        "target": {
-          "revenue": 181991.6499999999,
-          "orders": 1298.0,
-          "aov": 140.209283513097
-        },
-        "total_change": -38913.816250003176,
-        "total_pct_change": -17.615596802825895,
-        "order_effect": -48347.478527297135,
-        "aov_effect": 9433.662277293979,
-        "order_effect_share_pct": 124.24244956261052,
-        "aov_effect_share_pct": -24.24244956261058,
-        "reconciliation_diff": 2.1827872842550278e-11,
-        "sql": {
-          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-04-08'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-04-09' AND DATE '2018-04-15'"
-        }
-      }
-    },
-    {
       "tool": "scan_segments",
       "args": {
         "target_week": "2018-04-09"
@@ -388,9 +354,503 @@
           "category_unit_price_weekly": "SELECT\n        r.week_start,\n        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,\n        COUNT(*) AS item_count,\n        COALESCE(SUM(i.price), 0.0) AS revenue\n    FROM order_items i\n    INNER JOIN order_revenue r ON i.order_id = r.order_id\n    LEFT JOIN products p ON i.product_id = p.product_id\n    LEFT JOIN product_category_name_translation t\n        ON p.product_category_name = t.product_category_name\n    WHERE r.is_valid_revenue_order\n      AND r.order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-04-15'\n    GROUP BY r.week_start, category"
         }
       }
+    },
+    {
+      "tool": "split_metric",
+      "args": {
+        "target_week": "2018-04-09"
+      },
+      "result": {
+        "tool": "split_metric",
+        "method": "symmetric_midpoint",
+        "target_week": "2018-04-09",
+        "target_week_end": "2018-04-15",
+        "baseline_start": "2018-02-12",
+        "baseline_end": "2018-04-08",
+        "window": 8,
+        "baseline": {
+          "revenue": 220905.46625000186,
+          "orders": 1650.875,
+          "aov": 133.81114030438516
+        },
+        "target": {
+          "revenue": 181991.65000000014,
+          "orders": 1298.0,
+          "aov": 140.20928351309718
+        },
+        "total_change": -38913.81625000172,
+        "total_pct_change": -17.61559680282533,
+        "order_effect": -48347.47852729703,
+        "aov_effect": 9433.66227729532,
+        "order_effect_share_pct": 124.24244956261492,
+        "aov_effect_share_pct": -24.24244956261493,
+        "reconciliation_diff": 7.275957614183426e-12,
+        "sql": {
+          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-04-08'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-04-09' AND DATE '2018-04-15'"
+        }
+      }
+    },
+    {
+      "tool": "drill_down",
+      "args": {
+        "target_week": "2018-04-09",
+        "dimension": "customer_state"
+      },
+      "result": {
+        "tool": "drill_down",
+        "dimension": "customer_state",
+        "filters": {},
+        "target_week": "2018-04-09",
+        "target_week_end": "2018-04-15",
+        "baseline_start": "2018-02-12",
+        "baseline_end": "2018-04-08",
+        "window": 8,
+        "top_n": 10,
+        "total_segments": 27,
+        "total_baseline_revenue": 220905.46624999944,
+        "total_target_revenue": 181991.65000000008,
+        "total_change": -38913.81624999936,
+        "sum_segment_changes": -38913.81624999938,
+        "reconciliation_diff": -1.4551915228366852e-11,
+        "table_change_reconciliation_diff": -1.4551915228366852e-11,
+        "sum_excess_change": -1.050182163453428e-11,
+        "table_excess_change_sum": -1.0913936421275139e-11,
+        "by_actual_change": [
+          {
+            "segment": "SP",
+            "baseline_revenue": 85697.6749999994,
+            "target_revenue": 74813.9200000001,
+            "change": -10883.754999999306,
+            "pct_change": -12.700175354814913,
+            "baseline_share": 0.38793822740001854,
+            "excess_change": 4212.401897395484,
+            "share_of_total_change_pct": 27.96887082489496
+          },
+          {
+            "segment": "RJ",
+            "baseline_revenue": 28605.677499999998,
+            "target_revenue": 19409.519999999993,
+            "change": -9196.157500000005,
+            "pct_change": -32.14801502254231,
+            "baseline_share": 0.12949284590190654,
+            "excess_change": -4157.09668888373,
+            "share_of_total_change_pct": 23.63211421084961
+          },
+          {
+            "segment": "BA",
+            "baseline_revenue": 8343.440000000004,
+            "target_revenue": 3572.6500000000005,
+            "change": -4770.790000000004,
+            "pct_change": -57.180131935988044,
+            "baseline_share": 0.037769278151576866,
+            "excess_change": -3301.043250114426,
+            "share_of_total_change_pct": 12.25988725790954
+          },
+          {
+            "segment": "CE",
+            "baseline_revenue": 3560.6399999999976,
+            "target_revenue": 1397.4,
+            "change": -2163.2399999999975,
+            "pct_change": -60.75424642760849,
+            "baseline_share": 0.01611838792603896,
+            "excess_change": -1536.0120139999092,
+            "share_of_total_change_pct": 5.559053848901373
+          },
+          {
+            "segment": "PR",
+            "baseline_revenue": 12220.173750000016,
+            "target_revenue": 10201.189999999999,
+            "change": -2018.9837500000176,
+            "pct_change": -16.521727033545776,
+            "baseline_share": 0.05531856661333317,
+            "excess_change": 133.6727864045788,
+            "share_of_total_change_pct": 5.18834682527456
+          },
+          {
+            "segment": "PE",
+            "baseline_revenue": 4830.405,
+            "target_revenue": 2837.66,
+            "change": -1992.745,
+            "pct_change": -41.25420125227595,
+            "baseline_share": 0.021866389646209183,
+            "excess_change": -1141.8403312565272,
+            "share_of_total_change_pct": 5.120918974375926
+          },
+          {
+            "segment": "SC",
+            "baseline_revenue": 7975.610000000004,
+            "target_revenue": 6188.76,
+            "change": -1786.850000000004,
+            "pct_change": -22.403928978473157,
+            "baseline_share": 0.036104176756649294,
+            "excess_change": -381.89869983425547,
+            "share_of_total_change_pct": 4.591813839384189
+          },
+          {
+            "segment": "RN",
+            "baseline_revenue": 1256.6474999999998,
+            "target_revenue": 2975.1899999999996,
+            "change": 1718.5424999999998,
+            "pct_change": 136.7561308958956,
+            "baseline_share": 0.005688621116228277,
+            "excess_change": 1939.9084568327733,
+            "share_of_total_change_pct": -4.41627849851408
+          },
+          {
+            "segment": "AL",
+            "baseline_revenue": 1315.45875,
+            "target_revenue": 0.0,
+            "change": -1315.45875,
+            "pct_change": -100.0,
+            "baseline_share": 0.005954849249910779,
+            "excess_change": -1083.7328404925254,
+            "share_of_total_change_pct": 3.380441387575349
+          },
+          {
+            "segment": "GO",
+            "baseline_revenue": 4242.896249999996,
+            "target_revenue": 3031.15,
+            "change": -1211.746249999996,
+            "pct_change": -28.559412688914964,
+            "baseline_share": 0.01920684137891951,
+            "excess_change": -464.33475383783787,
+            "share_of_total_change_pct": 3.1139229373320996
+          },
+          {
+            "segment": "other",
+            "baseline_revenue": 62856.842500000035,
+            "target_revenue": 57564.209999999985,
+            "change": -5292.632500000051,
+            "pct_change": -8.420137393952055,
+            "baseline_share": 0.28454181585920896,
+            "excess_change": 5779.975437786361,
+            "share_of_total_change_pct": 13.600908392016517,
+            "grouped_segment_count": 17
+          }
+        ],
+        "by_excess_change": [
+          {
+            "segment": "SP",
+            "baseline_revenue": 85697.6749999994,
+            "target_revenue": 74813.9200000001,
+            "change": -10883.754999999306,
+            "pct_change": -12.700175354814913,
+            "baseline_share": 0.38793822740001854,
+            "excess_change": 4212.401897395484,
+            "share_of_total_change_pct": 27.96887082489496
+          },
+          {
+            "segment": "RJ",
+            "baseline_revenue": 28605.677499999998,
+            "target_revenue": 19409.519999999993,
+            "change": -9196.157500000005,
+            "pct_change": -32.14801502254231,
+            "baseline_share": 0.12949284590190654,
+            "excess_change": -4157.09668888373,
+            "share_of_total_change_pct": 23.63211421084961
+          },
+          {
+            "segment": "MG",
+            "baseline_revenue": 26640.715000000015,
+            "target_revenue": 25831.789999999986,
+            "change": -808.9250000000284,
+            "pct_change": -3.036423759647697,
+            "baseline_share": 0.1205978079775112,
+            "excess_change": 3883.99593978955,
+            "share_of_total_change_pct": 2.078760394002841
+          },
+          {
+            "segment": "BA",
+            "baseline_revenue": 8343.440000000004,
+            "target_revenue": 3572.6500000000005,
+            "change": -4770.790000000004,
+            "pct_change": -57.180131935988044,
+            "baseline_share": 0.037769278151576866,
+            "excess_change": -3301.043250114426,
+            "share_of_total_change_pct": 12.25988725790954
+          },
+          {
+            "segment": "RN",
+            "baseline_revenue": 1256.6474999999998,
+            "target_revenue": 2975.1899999999996,
+            "change": 1718.5424999999998,
+            "pct_change": 136.7561308958956,
+            "baseline_share": 0.005688621116228277,
+            "excess_change": 1939.9084568327733,
+            "share_of_total_change_pct": -4.41627849851408
+          },
+          {
+            "segment": "RS",
+            "baseline_revenue": 12635.282500000027,
+            "target_revenue": 11963.689999999999,
+            "change": -671.5925000000279,
+            "pct_change": -5.315215548208174,
+            "baseline_share": 0.05719769055284778,
+            "excess_change": 1554.187920097815,
+            "share_of_total_change_pct": 1.7258458941303116
+          },
+          {
+            "segment": "CE",
+            "baseline_revenue": 3560.6399999999976,
+            "target_revenue": 1397.4,
+            "change": -2163.2399999999975,
+            "pct_change": -60.75424642760849,
+            "baseline_share": 0.01611838792603896,
+            "excess_change": -1536.0120139999092,
+            "share_of_total_change_pct": 5.559053848901373
+          },
+          {
+            "segment": "PB",
+            "baseline_revenue": 1099.6275,
+            "target_revenue": 2101.6899999999996,
+            "change": 1002.0624999999995,
+            "pct_change": 91.12744997737866,
+            "baseline_share": 0.004977819329991355,
+            "excess_change": 1195.7684467329782,
+            "share_of_total_change_pct": -2.575081543178166
+          },
+          {
+            "segment": "PE",
+            "baseline_revenue": 4830.405,
+            "target_revenue": 2837.66,
+            "change": -1992.745,
+            "pct_change": -41.25420125227595,
+            "baseline_share": 0.021866389646209183,
+            "excess_change": -1141.8403312565272,
+            "share_of_total_change_pct": 5.120918974375926
+          },
+          {
+            "segment": "AL",
+            "baseline_revenue": 1315.45875,
+            "target_revenue": 0.0,
+            "change": -1315.45875,
+            "pct_change": -100.0,
+            "baseline_share": 0.005954849249910779,
+            "excess_change": -1083.7328404925254,
+            "share_of_total_change_pct": 3.380441387575349
+          },
+          {
+            "segment": "other",
+            "baseline_revenue": 46919.89750000001,
+            "target_revenue": 37088.14,
+            "change": -9831.757500000007,
+            "pct_change": -20.954345648346752,
+            "baseline_share": 0.21239808274776054,
+            "excess_change": -1566.537536101494,
+            "share_of_total_change_pct": 25.265467249052364,
+            "grouped_segment_count": 17
+          }
+        ],
+        "all_segments": [
+          {
+            "segment": "SP",
+            "baseline_revenue": 85697.6749999994,
+            "target_revenue": 74813.9200000001,
+            "change": -10883.754999999306,
+            "pct_change": -12.700175354814913,
+            "baseline_share": 0.38793822740001854,
+            "excess_change": 4212.401897395484,
+            "share_of_total_change_pct": 27.96887082489496
+          },
+          {
+            "segment": "RJ",
+            "baseline_revenue": 28605.677499999998,
+            "target_revenue": 19409.519999999993,
+            "change": -9196.157500000005,
+            "pct_change": -32.14801502254231,
+            "baseline_share": 0.12949284590190654,
+            "excess_change": -4157.09668888373,
+            "share_of_total_change_pct": 23.63211421084961
+          },
+          {
+            "segment": "BA",
+            "baseline_revenue": 8343.440000000004,
+            "target_revenue": 3572.6500000000005,
+            "change": -4770.790000000004,
+            "pct_change": -57.180131935988044,
+            "baseline_share": 0.037769278151576866,
+            "excess_change": -3301.043250114426,
+            "share_of_total_change_pct": 12.25988725790954
+          },
+          {
+            "segment": "CE",
+            "baseline_revenue": 3560.6399999999976,
+            "target_revenue": 1397.4,
+            "change": -2163.2399999999975,
+            "pct_change": -60.75424642760849,
+            "baseline_share": 0.01611838792603896,
+            "excess_change": -1536.0120139999092,
+            "share_of_total_change_pct": 5.559053848901373
+          },
+          {
+            "segment": "PR",
+            "baseline_revenue": 12220.173750000016,
+            "target_revenue": 10201.189999999999,
+            "change": -2018.9837500000176,
+            "pct_change": -16.521727033545776,
+            "baseline_share": 0.05531856661333317,
+            "excess_change": 133.6727864045788,
+            "share_of_total_change_pct": 5.18834682527456
+          },
+          {
+            "segment": "PE",
+            "baseline_revenue": 4830.405,
+            "target_revenue": 2837.66,
+            "change": -1992.745,
+            "pct_change": -41.25420125227595,
+            "baseline_share": 0.021866389646209183,
+            "excess_change": -1141.8403312565272,
+            "share_of_total_change_pct": 5.120918974375926
+          },
+          {
+            "segment": "SC",
+            "baseline_revenue": 7975.610000000004,
+            "target_revenue": 6188.76,
+            "change": -1786.850000000004,
+            "pct_change": -22.403928978473157,
+            "baseline_share": 0.036104176756649294,
+            "excess_change": -381.89869983425547,
+            "share_of_total_change_pct": 4.591813839384189
+          },
+          {
+            "segment": "RN",
+            "baseline_revenue": 1256.6474999999998,
+            "target_revenue": 2975.1899999999996,
+            "change": 1718.5424999999998,
+            "pct_change": 136.7561308958956,
+            "baseline_share": 0.005688621116228277,
+            "excess_change": 1939.9084568327733,
+            "share_of_total_change_pct": -4.41627849851408
+          },
+          {
+            "segment": "AL",
+            "baseline_revenue": 1315.45875,
+            "target_revenue": 0.0,
+            "change": -1315.45875,
+            "pct_change": -100.0,
+            "baseline_share": 0.005954849249910779,
+            "excess_change": -1083.7328404925254,
+            "share_of_total_change_pct": 3.380441387575349
+          },
+          {
+            "segment": "GO",
+            "baseline_revenue": 4242.896249999996,
+            "target_revenue": 3031.15,
+            "change": -1211.746249999996,
+            "pct_change": -28.559412688914964,
+            "baseline_share": 0.01920684137891951,
+            "excess_change": -464.33475383783787,
+            "share_of_total_change_pct": 3.1139229373320996
+          },
+          {
+            "segment": "MS",
+            "baseline_revenue": 1852.1399999999994,
+            "target_revenue": 764.58,
+            "change": -1087.5599999999995,
+            "pct_change": -58.719103307525344,
+            "baseline_share": 0.008384310408615812,
+            "excess_change": -761.2944853761667,
+            "share_of_total_change_pct": 2.7947914257831683
+          },
+          {
+            "segment": "PB",
+            "baseline_revenue": 1099.6275,
+            "target_revenue": 2101.6899999999996,
+            "change": 1002.0624999999995,
+            "pct_change": 91.12744997737866,
+            "baseline_share": 0.004977819329991355,
+            "excess_change": 1195.7684467329782,
+            "share_of_total_change_pct": -2.575081543178166
+          },
+          {
+            "segment": "SE",
+            "baseline_revenue": 1106.1912499999999,
+            "target_revenue": 109.9,
+            "change": -996.2912499999999,
+            "pct_change": -90.06500910217831,
+            "baseline_share": 0.005007532266078557,
+            "excess_change": -801.429059531876,
+            "share_of_total_change_pct": 2.560250692451723
+          },
+          {
+            "segment": "TO",
+            "baseline_revenue": 1170.3850000000002,
+            "target_revenue": 270.75,
+            "change": -899.6350000000002,
+            "pct_change": -76.86658663602148,
+            "baseline_share": 0.0052981260258877965,
+            "excess_change": -693.4646973592631,
+            "share_of_total_change_pct": 2.3118652619942277
+          },
+          {
+            "segment": "ES",
+            "baseline_revenue": 4159.3712499999965,
+            "target_revenue": 3273.0400000000004,
+            "change": -886.3312499999961,
+            "pct_change": -21.309260384006283,
+            "baseline_share": 0.018828738467217568,
+            "excess_change": -153.633181067397,
+            "share_of_total_change_pct": 2.2776775331049945
+          },
+          {
+            "segment": "MG",
+            "baseline_revenue": 26640.715000000015,
+            "target_revenue": 25831.789999999986,
+            "change": -808.9250000000284,
+            "pct_change": -3.036423759647697,
+            "baseline_share": 0.1205978079775112,
+            "excess_change": 3883.99593978955,
+            "share_of_total_change_pct": 2.078760394002841
+          },
+          {
+            "segment": "RS",
+            "baseline_revenue": 12635.282500000027,
+            "target_revenue": 11963.689999999999,
+            "change": -671.5925000000279,
+            "pct_change": -5.315215548208174,
+            "baseline_share": 0.05719769055284778,
+            "excess_change": 1554.187920097815,
+            "share_of_total_change_pct": 1.7258458941303116
+          },
+          {
+            "segment": "RO",
+            "baseline_revenue": 578.2437500000001,
+            "target_revenue": 48.9,
+            "change": -529.3437500000001,
+            "pct_change": -91.54335866146414,
+            "baseline_share": 0.002617607249906617,
+            "excess_change": -427.48266246246783,
+            "share_of_total_change_pct": 1.360297706601852
+          },
+          {
+            "segment": "PI",
+            "baseline_revenue": 1264.4662499999997,
+            "target_revenue": 1732.0,
+            "change": 467.5337500000003,
+            "pct_change": 36.974790746688605,
+            "baseline_share": 0.005724015215490408,
+            "excess_change": 690.2770263077946,
+            "share_of_total_change_pct": -1.2014595201775102
+          },
+          {
+            "segment": "RR",
+            "baseline_revenue": 389.10749999999996,
+            "target_revenue": 0.0,
+            "change": -389.10749999999996,
+            "pct_change": -100.0,
+            "baseline_share": 0.0017614208765646647,
+            "excess_change": -320.5638916704498,
+            "share_of_total_change_pct": 0.9999212040787862
+          }
+        ],
+        "sql": {
+          "segment_revenue": "WITH base_rows AS (\n            SELECT\n                r.order_purchase_date,\n                COALESCE(r.customer_state, 'unknown') AS segment,\n                r.item_revenue AS revenue\n            FROM order_revenue r\n            WHERE r.is_valid_revenue_order\n        ),\n    baseline AS (\n        SELECT\n            segment,\n            COALESCE(SUM(revenue), 0.0) / 8.0 AS baseline_revenue\n        FROM base_rows\n        WHERE order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-04-08'\n        GROUP BY segment\n    ),\n    target AS (\n        SELECT\n            segment,\n            COALESCE(SUM(revenue), 0.0) AS target_revenue\n        FROM base_rows\n        WHERE order_purchase_date BETWEEN DATE '2018-04-09' AND DATE '2018-04-15'\n        GROUP BY segment\n    )\n    SELECT\n        COALESCE(b.segment, t.segment) AS segment,\n        COALESCE(b.baseline_revenue, 0.0) AS baseline_revenue,\n        COALESCE(t.target_revenue, 0.0) AS target_revenue,\n        COALESCE(t.target_revenue, 0.0) - COALESCE(b.baseline_revenue, 0.0) AS change\n    FROM baseline b\n    FULL OUTER JOIN target t\n        ON b.segment = t.segment\n    ORDER BY ABS(COALESCE(t.target_revenue, 0.0) - COALESCE(b.baseline_revenue, 0.0)) DESC,\n             segment ASC"
+        },
+        "all_segments_count": 27
+      }
     }
   ],
-  "api_calls": 4,
+  "api_calls": 3,
   "claim_check_passed": true,
   "claim_rejections": []
 }

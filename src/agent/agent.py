@@ -25,7 +25,8 @@ Available tools:
 - drill_down(target_week, dimension, top_n=10, window=8, filters=None): drill down by category, customer_state, seller, or payment_type.
 
 Rules:
-- You have at most 6 tool steps.
+- You have at most 6 tool steps total (including the 4 baseline checks already run for you: `compare_periods`, `check_data`, `scan_segments`, and `check_basket_and_price`).
+- Even if `compare_periods.is_unusual` is `false` (total revenue looks normal), a flagged detector result (`check_data.target_window_issues.has_issues == true`, `scan_segments.flagged_count > 0`, `check_basket_and_price.basket.flagged == true`, or `check_basket_and_price.flagged_categories_count > 0`) IS a real finding—do NOT dismiss it as `nothing_wrong`.
 - Never attribute the whole revenue change to a single cause unless a tool result directly supports that exact full amount.
 - For duplicate rows, report `target_window_issues.duplicate_revenue_brl` as the BRL added by duplicates, and report the remaining change using `target_window_issues.remaining_change_vs_median_brl` and `target_window_issues.remaining_change_vs_mean_brl` directly from the tool output (never calculate it yourself).
 - Apply the same rule to all other causes (`segment_drop`, `basket_shrink`, `price_drop`, `missing_days`): report each cause's own tool-computed `estimated_impact_brl` separately from any remaining unexplained or organic change.
@@ -232,15 +233,31 @@ def run_agent(
         llm_client = GeminiClient(api_key=api_key, model=model, thinking_level="MEDIUM")
 
     week_end = (date.fromisoformat(target_week) + timedelta(days=6)).isoformat()
-    initial_prompt = (
-        f"Investigate revenue for target_week={target_week} (through {week_end}). "
-        f"You have at most {max_steps} tool steps. Start by checking the period "
-        "and data quality, then drill down if needed, and return your final JSON."
-    )
-    contents: list[Any] = [llm_client.build_user_text_content(initial_prompt)]
 
     tool_trace: list[dict[str, Any]] = []
     tool_results: list[dict[str, Any]] = []
+    baseline_checks = [
+        ("compare_periods", {"target_week": target_week}),
+        ("check_data", {"start_date": target_week, "end_date": week_end}),
+        ("scan_segments", {"target_week": target_week}),
+        ("check_basket_and_price", {"target_week": target_week}),
+    ]
+    for t_name, t_args in baseline_checks:
+        res = execute_tool(db_path, t_name, t_args)
+        compact_res = _compact_tool_payload(res)
+        tool_trace.append({"tool": t_name, "args": t_args, "result": compact_res})
+        tool_results.append(res)
+
+    remaining_steps = max(0, max_steps - len(tool_trace))
+    initial_prompt = (
+        f"Investigate revenue for target_week={target_week} (through {week_end}).\n"
+        "The 4 baseline checks have already been executed for you:\n"
+        + json.dumps(tool_trace, indent=2)
+        + f"\n\nYou have at most {remaining_steps} additional tool steps (e.g. split_metric or drill_down) "
+        "if needed, or return your final JSON answer directly."
+    )
+    contents: list[Any] = [llm_client.build_user_text_content(initial_prompt)]
+
     calls_before = llm_client.api_calls
 
     final_resp: LLMResponse | None = None

@@ -5,20 +5,20 @@
   "top_3": [],
   "ranked_causes": [],
   "attribution_summary": {
-    "total_change_vs_baseline_brl": 36340.12,
+    "total_change_vs_baseline_brl": 36340.13,
     "attributed_impact_brl": 0,
-    "remaining_change_brl": 36340.12
+    "remaining_change_brl": 36340.13
   },
   "evidence": [
     {
-      "claim": "Target week revenue of 242019.38 BRL is within normal historical variation with a robust score of 0.59 (is_unusual = false).",
+      "claim": "Target week revenue of 242,019.38 BRL is within the normal expected range compared to the prior 8-week median of 205,679.26 BRL (robust score 0.59, is_unusual = false).",
       "tool": "compare_periods",
       "sql": {
         "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2018-06-18',\n            DATE '2018-08-13',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-06-18' AND DATE '2018-08-19'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
       }
     },
     {
-      "claim": "No missing days or data quality issues or duplicate order items found in the target week.",
+      "claim": "Data check found no missing calendar days or duplicate keys/rows in target window.",
       "tool": "check_data",
       "sql": {
         "missing_days": "WITH spine AS (\n        SELECT gs.day::DATE AS day\n        FROM GENERATE_SERIES(\n            DATE '2018-08-13',\n            DATE '2018-08-19',\n            INTERVAL 1 DAY\n        ) AS gs(day)\n    ),\n    daily AS (\n        SELECT\n            order_purchase_date AS day,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-08-13' AND DATE '2018-08-19'\n        GROUP BY order_purchase_date\n    )\n    SELECT\n        s.day,\n        COALESCE(d.orders, 0) AS orders,\n        COALESCE(d.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN daily d USING (day)\n    WHERE COALESCE(d.orders, 0) = 0\n    ORDER BY s.day",
@@ -37,7 +37,7 @@
       }
     },
     {
-      "claim": "No segments (categories, customer states, or sellers) showed unusual shifts or flagged thresholds.",
+      "claim": "Segment scan flagged zero segments across categories, customer states, and sellers.",
       "tool": "scan_segments",
       "sql": {
         "total_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2018-06-18',\n            DATE '2018-08-13',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-06-18' AND DATE '2018-08-19'\n        GROUP BY week_start\n    )\n    SELECT s.week_start, COALESCE(w.revenue, 0.0) AS total_revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
@@ -47,7 +47,7 @@
       }
     },
     {
-      "claim": "Basket size and category unit prices showed no abnormal shifts or anomalies (basket flagged = false).",
+      "claim": "Basket size and category unit prices showed no flagged anomalies.",
       "tool": "check_basket_and_price",
       "sql": {
         "basket_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2018-06-18',\n            DATE '2018-08-13',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_count), 0) AS total_items,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-06-18' AND DATE '2018-08-19'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        COALESCE(w.orders, 0) AS orders,\n        COALESCE(w.total_items, 0) AS total_items,\n        COALESCE(w.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
@@ -56,14 +56,14 @@
     }
   ],
   "confidence": "high",
-  "what_cannot_be_told": "Minor fluctuations in order counts and AOV are within normal operating variance and do not point to any specific root cause.",
+  "what_cannot_be_told": "No unusual revenue shifts, anomalies, or data faults were detected to investigate further.",
   "tool_steps_used": 5,
   "tools_called": [
     "compare_periods",
     "check_data",
-    "split_metric",
     "scan_segments",
-    "check_basket_and_price"
+    "check_basket_and_price",
+    "split_metric"
   ],
   "tool_results": [
     {
@@ -99,9 +99,9 @@
         ],
         "prior_8w_median": 205679.26,
         "prior_8w_mean": 212292.57,
-        "prior_8w_mad": 41871.16,
+        "prior_8w_mad": 41871.17,
         "prior_8w_scaled_mad": 62078.19,
-        "diff_vs_median": 36340.12,
+        "diff_vs_median": 36340.13,
         "pct_diff_vs_median": 17.67,
         "diff_vs_mean": 29726.81,
         "pct_diff_vs_mean": 14.0,
@@ -277,41 +277,6 @@
       }
     },
     {
-      "tool": "split_metric",
-      "args": {
-        "target_week": "2018-08-13"
-      },
-      "result": {
-        "tool": "split_metric",
-        "method": "symmetric_midpoint",
-        "target_week": "2018-08-13",
-        "target_week_end": "2018-08-19",
-        "baseline_start": "2018-06-18",
-        "baseline_end": "2018-08-12",
-        "window": 8,
-        "baseline": {
-          "revenue": 212292.56624999997,
-          "orders": 1538.875,
-          "aov": 137.9530931687109
-        },
-        "target": {
-          "revenue": 242019.38000000012,
-          "orders": 1844.0,
-          "aov": 131.24695227765733
-        },
-        "total_change": 29726.813750000147,
-        "total_pct_change": 14.002757739050201,
-        "order_effect": 41069.83193341155,
-        "aov_effect": -11343.018183411414,
-        "order_effect_share_pct": 138.15753103849332,
-        "aov_effect_share_pct": -38.157531038493346,
-        "reconciliation_diff": -7.275957614183426e-12,
-        "sql": {
-          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-06-18' AND DATE '2018-08-12'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-08-13' AND DATE '2018-08-19'"
-        }
-      }
-    },
-    {
       "tool": "scan_segments",
       "args": {
         "target_week": "2018-08-13"
@@ -386,9 +351,44 @@
           "category_unit_price_weekly": "SELECT\n        r.week_start,\n        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,\n        COUNT(*) AS item_count,\n        COALESCE(SUM(i.price), 0.0) AS revenue\n    FROM order_items i\n    INNER JOIN order_revenue r ON i.order_id = r.order_id\n    LEFT JOIN products p ON i.product_id = p.product_id\n    LEFT JOIN product_category_name_translation t\n        ON p.product_category_name = t.product_category_name\n    WHERE r.is_valid_revenue_order\n      AND r.order_purchase_date BETWEEN DATE '2018-06-18' AND DATE '2018-08-19'\n    GROUP BY r.week_start, category"
         }
       }
+    },
+    {
+      "tool": "split_metric",
+      "args": {
+        "target_week": "2018-08-13"
+      },
+      "result": {
+        "tool": "split_metric",
+        "method": "symmetric_midpoint",
+        "target_week": "2018-08-13",
+        "target_week_end": "2018-08-19",
+        "baseline_start": "2018-06-18",
+        "baseline_end": "2018-08-12",
+        "window": 8,
+        "baseline": {
+          "revenue": 212292.5662500013,
+          "orders": 1538.875,
+          "aov": 137.95309316871177
+        },
+        "target": {
+          "revenue": 242019.38000000018,
+          "orders": 1844.0,
+          "aov": 131.24695227765736
+        },
+        "total_change": 29726.813749998866,
+        "total_pct_change": 14.00275773904951,
+        "order_effect": 41069.83193341169,
+        "aov_effect": -11343.018183412856,
+        "order_effect_share_pct": 138.1575310384997,
+        "aov_effect_share_pct": -38.15753103849984,
+        "reconciliation_diff": -3.2741809263825417e-11,
+        "sql": {
+          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-06-18' AND DATE '2018-08-12'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-08-13' AND DATE '2018-08-19'"
+        }
+      }
     }
   ],
-  "api_calls": 4,
+  "api_calls": 2,
   "claim_check_passed": true,
   "claim_rejections": []
 }

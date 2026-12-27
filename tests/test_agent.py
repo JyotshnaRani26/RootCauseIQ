@@ -171,7 +171,7 @@ def test_agent_tool_loop_preserves_thought_signature_and_scorer_format(tmp_path:
 
     result = run_agent(db_path, "2018-04-16", llm_client=fake_llm)
     assert result["claim_check_passed"] is True
-    assert result["tool_steps_used"] == 2
+    assert result["tool_steps_used"] == 6
     assert result["api_calls"] == 3
     assert result["evidence"][0]["sql"]  # SQL attached from tool output
 
@@ -203,18 +203,18 @@ def test_agent_respects_six_step_cap_and_nothing_unusual(tmp_path: Path) -> None
     db_path = tmp_path / "mini.duckdb"
     _create_mini_db(db_path, "2018-04-16")
 
-    # 7 tool calls scripted; agent must stop calling tools after 6 and ask for final JSON.
+    # 2 extra tool calls scripted after the 4 pre-run checks -> hits 6-step cap, then final JSON.
     responses = [
         LLMResponse(
             function_calls=[
                 FunctionCallRecord(
-                    name="compare_periods",
-                    args={"target_week": "2018-04-16"},
+                    name="drill_down",
+                    args={"target_week": "2018-04-16", "dimension": "category"},
                     thought_signature=f"sig-{i}",
                 )
             ]
         )
-        for i in range(6)
+        for i in range(2)
     ]
     responses.append(
         LLMResponse(
@@ -518,14 +518,13 @@ def test_parallel_tool_calls_cannot_exceed_six_step_cap_and_saves_tool_results(
     db_path = tmp_path / "mini.duckdb"
     _create_mini_db(db_path, "2018-04-16")
 
-    # 2 turns x 4 parallel tool calls = 8 requested, must execute at most 6.
+    # 4 pre-run checks + 1 turn x 4 parallel tool calls = 8 requested, must cap at 6.
     four_calls = [
-        FunctionCallRecord(name="compare_periods", args={"target_week": "2018-04-16"})
+        FunctionCallRecord(name="drill_down", args={"target_week": "2018-04-16", "dimension": "category"})
         for _ in range(4)
     ]
     fake_llm = FakeLLMClient(
         [
-            LLMResponse(function_calls=four_calls),
             LLMResponse(function_calls=four_calls),
             LLMResponse(
                 text=json.dumps(
@@ -689,4 +688,53 @@ def test_agent_reports_duplicate_brl_separately_from_remaining_change(
     assert res["attribution_summary"]["total_change_vs_baseline_brl"] == -650.0
     assert res["attribution_summary"]["attributed_impact_brl"] == 50.0
     assert res["attribution_summary"]["remaining_change_brl"] == -700.0
+
+
+def test_agent_always_runs_four_baseline_detectors_in_code(tmp_path: Path) -> None:
+    db_path = tmp_path / "mini_baseline_detectors.duckdb"
+    _create_mini_db(db_path, "2018-04-16")
+
+    fake_llm = FakeLLMClient(
+        [
+            LLMResponse(
+                text=json.dumps(
+                    {
+                        "finding": "bed_bath_table dropped.",
+                        "predicted_cause_type": "segment_drop",
+                        "top_1": {"dimension": "category", "segment": "bed_bath_table"},
+                        "top_3": [{"dimension": "category", "segment": "bed_bath_table"}],
+                        "ranked_causes": [
+                            {
+                                "cause_type": "segment_drop",
+                                "dimension": "category",
+                                "segment": "bed_bath_table",
+                                "estimated_impact_brl": -700.0,
+                                "reason": "Segment flagged by scan_segments.",
+                            }
+                        ],
+                        "evidence": [
+                            {
+                                "claim": "Target revenue was 350.0.",
+                                "tool": "compare_periods",
+                                "sql": "weekly_series",
+                            }
+                        ],
+                        "confidence": "high",
+                        "what_cannot_be_told": "",
+                    }
+                )
+            )
+        ]
+    )
+
+    res = run_agent(db_path, "2018-04-16", llm_client=fake_llm)
+    assert res["tools_called"] == [
+        "compare_periods",
+        "check_data",
+        "scan_segments",
+        "check_basket_and_price",
+    ]
+    assert res["tool_steps_used"] == 4
+    assert res["api_calls"] == 1
+    assert res["claim_check_passed"] is True
 

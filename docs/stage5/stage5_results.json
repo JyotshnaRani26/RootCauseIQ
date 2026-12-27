@@ -1,7 +1,7 @@
 {
   "case_count_requested": 40,
   "case_count_scored": 40,
-  "total_api_calls": 168,
+  "total_api_calls": 81,
   "stopped_early": false,
   "stop_reason": null,
   "scores": {
@@ -3321,16 +3321,16 @@
       "total_cases": 40,
       "problem_cases": 32,
       "nothing_wrong_cases": 8,
-      "top_1_full": 5,
+      "top_1_full": 9,
       "top_1_partial": 1,
-      "top_1_rate": 0.1562,
-      "top_3_full": 5,
+      "top_1_rate": 0.2812,
+      "top_3_full": 9,
       "top_3_partial": 1,
-      "top_3_rate": 0.1562,
-      "false_alarms": 0,
-      "false_alarm_rate": 0.0,
-      "missed_problems": 26,
-      "missed_problem_rate": 0.8125,
+      "top_3_rate": 0.2812,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.5,
+      "missed_problems": 10,
+      "missed_problem_rate": 0.3125,
       "category_state_collapse": {
         "count": 6,
         "top_1_full_hits": 0,
@@ -3352,25 +3352,25 @@
       "by_scenario": {
         "basket_shrink": {
           "count": 5,
-          "top_1_full": 0,
+          "top_1_full": 4,
           "top_1_partial": 0,
-          "top_1_rate": 0.0,
-          "top_3_full": 0,
+          "top_1_rate": 0.8,
+          "top_3_full": 4,
           "top_3_partial": 0,
-          "top_3_rate": 0.0,
-          "missed": 5,
-          "missed_rate": 1.0
+          "top_3_rate": 0.8,
+          "missed": 0,
+          "missed_rate": 0.0
         },
         "category_price_drop": {
           "count": 5,
-          "top_1_full": 0,
+          "top_1_full": 1,
           "top_1_partial": 0,
-          "top_1_rate": 0.0,
-          "top_3_full": 0,
+          "top_1_rate": 0.2,
+          "top_3_full": 1,
           "top_3_partial": 0,
-          "top_3_rate": 0.0,
-          "missed": 5,
-          "missed_rate": 1.0
+          "top_3_rate": 0.2,
+          "missed": 3,
+          "missed_rate": 0.6
         },
         "category_state_collapse": {
           "count": 6,
@@ -3380,24 +3380,24 @@
           "top_3_full": 0,
           "top_3_partial": 0,
           "top_3_rate": 0.0,
-          "missed": 6,
-          "missed_rate": 1.0
+          "missed": 4,
+          "missed_rate": 0.6667
         },
         "data_fault": {
           "count": 5,
-          "top_1_full": 5,
+          "top_1_full": 4,
           "top_1_partial": 0,
-          "top_1_rate": 1.0,
-          "top_3_full": 5,
+          "top_1_rate": 0.8,
+          "top_3_full": 4,
           "top_3_partial": 0,
-          "top_3_rate": 1.0,
+          "top_3_rate": 0.8,
           "missed": 0,
           "missed_rate": 0.0
         },
         "nothing_wrong": {
           "count": 8,
-          "false_alarms": 0,
-          "false_alarm_rate": 0.0
+          "false_alarms": 4,
+          "false_alarm_rate": 0.5
         },
         "seller_stop": {
           "count": 6,
@@ -3407,8 +3407,8 @@
           "top_3_full": 0,
           "top_3_partial": 0,
           "top_3_rate": 0.0,
-          "missed": 6,
-          "missed_rate": 1.0
+          "missed": 2,
+          "missed_rate": 0.3333
         },
         "two_causes": {
           "count": 5,
@@ -3418,30 +3418,30 @@
           "top_3_full": 0,
           "top_3_partial": 1,
           "top_3_rate": 0.0,
-          "missed": 4,
-          "missed_rate": 0.8
+          "missed": 1,
+          "missed_rate": 0.2
         }
       },
       "by_impact_bucket": {
         "<2%": {
           "count": 12,
-          "top_1_full": 0,
-          "top_1_rate": 0.0,
-          "top_3_full": 0,
+          "top_1_full": 1,
+          "top_1_rate": 0.0833,
+          "top_3_full": 1,
           "top_3_partial": 0,
-          "top_3_rate": 0.0,
-          "missed": 12,
-          "missed_rate": 1.0
+          "top_3_rate": 0.0833,
+          "missed": 6,
+          "missed_rate": 0.5
         },
         "2%-5%": {
           "count": 12,
-          "top_1_full": 0,
-          "top_1_rate": 0.0,
-          "top_3_full": 0,
+          "top_1_full": 4,
+          "top_1_rate": 0.3333,
+          "top_3_full": 4,
           "top_3_partial": 0,
-          "top_3_rate": 0.0,
-          "missed": 12,
-          "missed_rate": 1.0
+          "top_3_rate": 0.3333,
+          "missed": 3,
+          "missed_rate": 0.25
         },
         "5%-10%": {
           "count": 3,
@@ -3450,16 +3450,16 @@
           "top_3_full": 0,
           "top_3_partial": 1,
           "top_3_rate": 0.0,
-          "missed": 2,
-          "missed_rate": 0.6667
+          "missed": 1,
+          "missed_rate": 0.3333
         },
         ">=10%": {
           "count": 5,
-          "top_1_full": 5,
-          "top_1_rate": 1.0,
-          "top_3_full": 5,
+          "top_1_full": 4,
+          "top_1_rate": 0.8,
+          "top_3_full": 4,
           "top_3_partial": 0,
-          "top_3_rate": 1.0,
+          "top_3_rate": 0.8,
           "missed": 0,
           "missed_rate": 0.0
         }
@@ -3472,14 +3472,14 @@
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 0.8,
           "false_alarm": false,
-          "missed_problem": true,
-          "top_1_status": "miss",
-          "top_3_status": "miss",
+          "missed_problem": false,
+          "top_1_status": "full",
+          "top_3_status": "full",
           "cause_statuses_top1": [
-            "miss"
+            "full"
           ],
           "cause_statuses_top3": [
-            "miss"
+            "full"
           ]
         },
         {
@@ -3506,7 +3506,7 @@
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 1.04,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3546,7 +3546,7 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 2.19,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3562,7 +3562,7 @@
           "is_problem": false,
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 0.0,
-          "false_alarm": false,
+          "false_alarm": true,
           "missed_problem": false,
           "top_1_status": null,
           "top_3_status": null,
@@ -3575,7 +3575,7 @@
           "is_problem": false,
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 0.0,
-          "false_alarm": false,
+          "false_alarm": true,
           "missed_problem": false,
           "top_1_status": null,
           "top_3_status": null,
@@ -3710,7 +3710,7 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 2.83,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3733,14 +3733,14 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 4.88,
           "false_alarm": false,
-          "missed_problem": true,
-          "top_1_status": "miss",
-          "top_3_status": "miss",
+          "missed_problem": false,
+          "top_1_status": "full",
+          "top_3_status": "full",
           "cause_statuses_top1": [
-            "miss"
+            "full"
           ],
           "cause_statuses_top3": [
-            "miss"
+            "full"
           ]
         },
         {
@@ -3750,7 +3750,7 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 2.94,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3801,14 +3801,14 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 2.29,
           "false_alarm": false,
-          "missed_problem": true,
-          "top_1_status": "miss",
-          "top_3_status": "miss",
+          "missed_problem": false,
+          "top_1_status": "full",
+          "top_3_status": "full",
           "cause_statuses_top1": [
-            "miss"
+            "full"
           ],
           "cause_statuses_top3": [
-            "miss"
+            "full"
           ]
         },
         {
@@ -3817,7 +3817,7 @@
           "is_problem": false,
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 0.0,
-          "false_alarm": false,
+          "false_alarm": true,
           "missed_problem": false,
           "top_1_status": null,
           "top_3_status": null,
@@ -3831,7 +3831,7 @@
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 1.91,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3882,7 +3882,7 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 4.04,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3921,7 +3921,7 @@
           "is_problem": false,
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 0.0,
-          "false_alarm": false,
+          "false_alarm": true,
           "missed_problem": false,
           "top_1_status": null,
           "top_3_status": null,
@@ -3935,7 +3935,7 @@
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 0.69,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3965,7 +3965,7 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 2.32,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -3982,7 +3982,7 @@
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 0.9,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -4016,14 +4016,14 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 2.59,
           "false_alarm": false,
-          "missed_problem": true,
-          "top_1_status": "miss",
-          "top_3_status": "miss",
+          "missed_problem": false,
+          "top_1_status": "full",
+          "top_3_status": "full",
           "cause_statuses_top1": [
-            "miss"
+            "full"
           ],
           "cause_statuses_top3": [
-            "miss"
+            "full"
           ]
         },
         {
@@ -4033,7 +4033,7 @@
           "impact_bucket": "<2%",
           "abs_revenue_delta_pct": 1.51,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -4051,13 +4051,13 @@
           "abs_revenue_delta_pct": 20.11,
           "false_alarm": false,
           "missed_problem": false,
-          "top_1_status": "full",
-          "top_3_status": "full",
+          "top_1_status": "miss",
+          "top_3_status": "miss",
           "cause_statuses_top1": [
-            "full"
+            "miss"
           ],
           "cause_statuses_top3": [
-            "full"
+            "miss"
           ]
         },
         {
@@ -4080,7 +4080,7 @@
           "impact_bucket": "5%-10%",
           "abs_revenue_delta_pct": 5.96,
           "false_alarm": false,
-          "missed_problem": true,
+          "missed_problem": false,
           "top_1_status": "miss",
           "top_3_status": "miss",
           "cause_statuses_top1": [
@@ -4133,14 +4133,14 @@
           "impact_bucket": "2%-5%",
           "abs_revenue_delta_pct": 4.95,
           "false_alarm": false,
-          "missed_problem": true,
-          "top_1_status": "miss",
-          "top_3_status": "miss",
+          "missed_problem": false,
+          "top_1_status": "full",
+          "top_3_status": "full",
           "cause_statuses_top1": [
-            "miss"
+            "full"
           ],
           "cause_statuses_top3": [
-            "miss"
+            "full"
           ]
         }
       ]

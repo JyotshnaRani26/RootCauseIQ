@@ -1,5 +1,5 @@
 {
-  "finding": "Revenue spiked by 136,980.35 BRL (65,796.15 BRL above median) during target_week=2017-03-20, driven by 52,447.97 BRL in duplicate order items.",
+  "finding": "Revenue spiked by 65,796.15 BRL (+92.43%) vs median, largely driven by 52,447.97 BRL in duplicate order_items rows.",
   "predicted_cause_type": "data_fault",
   "top_1": {
     "dimension": "data_quality",
@@ -17,7 +17,7 @@
       "dimension": "data_quality",
       "segment": "duplicate_rows",
       "estimated_impact_brl": 52447.97,
-      "reason": "Duplicate order items in the target week added 52,447.97 BRL in revenue."
+      "reason": "432 duplicate rows in order_items added 52,447.97 BRL in duplicate revenue during the target week."
     }
   ],
   "attribution_summary": {
@@ -27,14 +27,14 @@
   },
   "evidence": [
     {
-      "claim": "Target week revenue was 136,980.35 BRL, representing a spike of 65,796.15 BRL vs median.",
+      "claim": "Target week revenue spiked by 65,796.15 BRL (+92.43%) vs median.",
       "tool": "compare_periods",
       "sql": {
         "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2017-01-23',\n            DATE '2017-03-20',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-01-23' AND DATE '2017-03-26'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
       }
     },
     {
-      "claim": "Order items contained 432 duplicate rows adding 52,447.97 BRL in duplicate revenue, leaving remaining change vs median of 13,348.17 BRL and vs mean of 15,816.04 BRL.",
+      "claim": "Duplicate order_items rows added 52,447.97 BRL, leaving 13,348.18 BRL remaining change vs median.",
       "tool": "check_data",
       "sql": {
         "missing_days": "WITH spine AS (\n        SELECT gs.day::DATE AS day\n        FROM GENERATE_SERIES(\n            DATE '2017-03-20',\n            DATE '2017-03-26',\n            INTERVAL 1 DAY\n        ) AS gs(day)\n    ),\n    daily AS (\n        SELECT\n            order_purchase_date AS day,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-03-20' AND DATE '2017-03-26'\n        GROUP BY order_purchase_date\n    )\n    SELECT\n        s.day,\n        COALESCE(d.orders, 0) AS orders,\n        COALESCE(d.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN daily d USING (day)\n    WHERE COALESCE(d.orders, 0) = 0\n    ORDER BY s.day",
@@ -54,14 +54,14 @@
     }
   ],
   "confidence": "high",
-  "what_cannot_be_told": "The specific drivers of the remaining 13,348.17 BRL increase vs median after accounting for duplicate rows.",
+  "what_cannot_be_told": "Whether the remaining 13,348.18 BRL change vs median is organic growth or due to other uncaptured data artifacts.",
   "tool_steps_used": 5,
   "tools_called": [
     "compare_periods",
     "check_data",
-    "split_metric",
     "scan_segments",
-    "check_basket_and_price"
+    "check_basket_and_price",
+    "split_metric"
   ],
   "tool_results": [
     {
@@ -270,46 +270,11 @@
           "duplicate_revenue_brl": 52447.97,
           "target_week_revenue_brl": 136980.35,
           "revenue_excluding_duplicates_brl": 84532.38,
-          "prior_8w_median_brl": 71184.21,
+          "prior_8w_median_brl": 71184.2,
           "prior_8w_mean_brl": 68716.34,
-          "remaining_change_vs_median_brl": 13348.17,
+          "remaining_change_vs_median_brl": 13348.18,
           "remaining_change_vs_mean_brl": 15816.04,
           "has_issues": true
-        }
-      }
-    },
-    {
-      "tool": "split_metric",
-      "args": {
-        "target_week": "2017-03-20"
-      },
-      "result": {
-        "tool": "split_metric",
-        "method": "symmetric_midpoint",
-        "target_week": "2017-03-20",
-        "target_week_end": "2017-03-26",
-        "baseline_start": "2017-01-23",
-        "baseline_end": "2017-03-19",
-        "window": 8,
-        "baseline": {
-          "revenue": 68716.33999999907,
-          "orders": 467.75,
-          "aov": 146.90826296098143
-        },
-        "target": {
-          "revenue": 136980.35000000033,
-          "orders": 635.0,
-          "aov": 215.71708661417375
-        },
-        "total_change": 68264.01000000126,
-        "total_pct_change": 99.34174317200565,
-        "order_effect": 30324.54485822235,
-        "aov_effect": 37939.465141778914,
-        "order_effect_share_pct": 44.422448751870554,
-        "aov_effect_share_pct": 55.57755124812945,
-        "reconciliation_diff": 0.0,
-        "sql": {
-          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2017-01-23' AND DATE '2017-03-19'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2017-03-20' AND DATE '2017-03-26'"
         }
       }
     },
@@ -388,9 +353,44 @@
           "category_unit_price_weekly": "SELECT\n        r.week_start,\n        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,\n        COUNT(*) AS item_count,\n        COALESCE(SUM(i.price), 0.0) AS revenue\n    FROM order_items i\n    INNER JOIN order_revenue r ON i.order_id = r.order_id\n    LEFT JOIN products p ON i.product_id = p.product_id\n    LEFT JOIN product_category_name_translation t\n        ON p.product_category_name = t.product_category_name\n    WHERE r.is_valid_revenue_order\n      AND r.order_purchase_date BETWEEN DATE '2017-01-23' AND DATE '2017-03-26'\n    GROUP BY r.week_start, category"
         }
       }
+    },
+    {
+      "tool": "split_metric",
+      "args": {
+        "target_week": "2017-03-20"
+      },
+      "result": {
+        "tool": "split_metric",
+        "method": "symmetric_midpoint",
+        "target_week": "2017-03-20",
+        "target_week_end": "2017-03-26",
+        "baseline_start": "2017-01-23",
+        "baseline_end": "2017-03-19",
+        "window": 8,
+        "baseline": {
+          "revenue": 68716.33999999925,
+          "orders": 467.75,
+          "aov": 146.90826296098183
+        },
+        "target": {
+          "revenue": 136980.35000000036,
+          "orders": 635.0,
+          "aov": 215.71708661417378
+        },
+        "total_change": 68264.0100000011,
+        "total_pct_change": 99.34174317200515,
+        "order_effect": 30324.544858222387,
+        "aov_effect": 37939.46514177871,
+        "order_effect_share_pct": 44.42244875187071,
+        "aov_effect_share_pct": 55.57755124812929,
+        "reconciliation_diff": 0.0,
+        "sql": {
+          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2017-01-23' AND DATE '2017-03-19'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2017-03-20' AND DATE '2017-03-26'"
+        }
+      }
     }
   ],
-  "api_calls": 4,
+  "api_calls": 2,
   "claim_check_passed": true,
   "claim_rejections": []
 }
