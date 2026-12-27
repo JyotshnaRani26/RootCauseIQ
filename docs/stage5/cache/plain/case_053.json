@@ -1,0 +1,28 @@
+{
+  "finding": "Target week revenue of 216,121.13 BRL is 17.41% above the prior 8-week median, classified as normal variance (is_unusual: false) with growth distributed broadly across multiple categories and states.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is 216121.13 BRL compared to a prior 8-week median of 184067.81 BRL (17.41% difference).",
+      "tool": "summary_table",
+      "sql": ""
+    },
+    {
+      "claim": "The overview indicates is_unusual is false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Exact root-cause marketing drivers or specific SKU-level pricing strategies that led to the moderate organic increase.",
+  "baseline": "plain_llm",
+  "api_calls": 2
+}

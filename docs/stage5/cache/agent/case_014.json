@@ -1,0 +1,888 @@
+{
+  "finding": "Revenue for the week of 2017-06-19 dropped by 28,669.35 BRL (-26.52%) compared to the prior 8-week mean, driven by declines in order volume and AOV, led by drops in categories like bed_bath_table and auto.",
+  "predicted_cause_type": "price_drop",
+  "top_1": {
+    "dimension": "category",
+    "segment": "bed_bath_table"
+  },
+  "top_3": [
+    {
+      "dimension": "category",
+      "segment": "bed_bath_table"
+    },
+    {
+      "dimension": "category",
+      "segment": "auto"
+    },
+    {
+      "dimension": "category",
+      "segment": "computers_accessories"
+    }
+  ],
+  "ranked_causes": [
+    {
+      "cause_type": "price_drop",
+      "dimension": "category",
+      "segment": "bed_bath_table",
+      "estimated_impact_brl": -4031.92,
+      "reason": "Unit price drop in bed_bath_table category contributing to the AOV and revenue decline."
+    },
+    {
+      "cause_type": "segment_drop",
+      "dimension": "category",
+      "segment": "auto",
+      "estimated_impact_brl": -4040.63,
+      "reason": "Revenue decline in the auto category."
+    }
+  ],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": -30877.35,
+    "attributed_impact_brl": -8072.55,
+    "remaining_change_brl": -22804.8
+  },
+  "evidence": [
+    {
+      "claim": "Target week revenue was 79,452.83 BRL, down 28,669.35 BRL vs the prior 8-week mean of 108,122.18 BRL.",
+      "tool": "compare_periods",
+      "sql": {
+        "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2017-04-24',\n            DATE '2017-06-19',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
+      }
+    },
+    {
+      "claim": "Bed_bath_table category unit price dropped with an estimated impact of -4031.92 BRL.",
+      "tool": "check_basket_and_price",
+      "sql": {
+        "basket_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2017-04-24',\n            DATE '2017-06-19',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_count), 0) AS total_items,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        COALESCE(w.orders, 0) AS orders,\n        COALESCE(w.total_items, 0) AS total_items,\n        COALESCE(w.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
+        "category_unit_price_weekly": "SELECT\n        r.week_start,\n        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,\n        COUNT(*) AS item_count,\n        COALESCE(SUM(i.price), 0.0) AS revenue\n    FROM order_items i\n    INNER JOIN order_revenue r ON i.order_id = r.order_id\n    LEFT JOIN products p ON i.product_id = p.product_id\n    LEFT JOIN product_category_name_translation t\n        ON p.product_category_name = t.product_category_name\n    WHERE r.is_valid_revenue_order\n      AND r.order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n    GROUP BY r.week_start, category"
+      }
+    },
+    {
+      "claim": "Auto category revenue changed by -4040.63 BRL.",
+      "tool": "drill_down",
+      "sql": {
+        "segment_revenue": "WITH base_rows AS (\n            SELECT\n                r.order_purchase_date,\n                COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS segment,\n                i.price AS revenue\n            FROM order_items i\n            INNER JOIN order_revenue r\n                ON i.order_id = r.order_id\n            LEFT JOIN products p\n                ON i.product_id = p.product_id\n            LEFT JOIN product_category_name_translation t\n                ON p.product_category_name = t.product_category_name\n            WHERE r.is_valid_revenue_order\n        ),\n    baseline AS (\n        SELECT\n            segment,\n            COALESCE(SUM(revenue), 0.0) / 8.0 AS baseline_revenue\n        FROM base_rows\n        WHERE order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-18'\n        GROUP BY segment\n    ),\n    target AS (\n        SELECT\n            segment,\n            COALESCE(SUM(revenue), 0.0) AS target_revenue\n        FROM base_rows\n        WHERE order_purchase_date BETWEEN DATE '2017-06-19' AND DATE '2017-06-25'\n        GROUP BY segment\n    )\n    SELECT\n        COALESCE(b.segment, t.segment) AS segment,\n        COALESCE(b.baseline_revenue, 0.0) AS baseline_revenue,\n        COALESCE(t.target_revenue, 0.0) AS target_revenue,\n        COALESCE(t.target_revenue, 0.0) - COALESCE(b.baseline_revenue, 0.0) AS change\n    FROM baseline b\n    FULL OUTER JOIN target t\n        ON b.segment = t.segment\n    ORDER BY ABS(COALESCE(t.target_revenue, 0.0) - COALESCE(b.baseline_revenue, 0.0)) DESC,\n             segment ASC"
+      }
+    }
+  ],
+  "confidence": "medium",
+  "what_cannot_be_told": "Exact macroeconomic or competitive drivers causing lower unit prices and order counts in specific product categories.",
+  "tool_steps_used": 6,
+  "tools_called": [
+    "compare_periods",
+    "check_data",
+    "split_metric",
+    "scan_segments",
+    "check_basket_and_price",
+    "drill_down"
+  ],
+  "tool_results": [
+    {
+      "tool": "compare_periods",
+      "args": {
+        "target_week": "2017-06-19"
+      },
+      "result": {
+        "target_week": "2017-06-19",
+        "target_week_end": "2017-06-25",
+        "target_revenue": 79452.83,
+        "target_orders": 653,
+        "target_aov": 121.67,
+        "baseline_weeks": [
+          "2017-04-24",
+          "2017-05-01",
+          "2017-05-08",
+          "2017-05-15",
+          "2017-05-22",
+          "2017-05-29",
+          "2017-06-05",
+          "2017-06-12"
+        ],
+        "baseline_week_revenues": [
+          89044.25,
+          101140.19,
+          112295.66,
+          121835.28,
+          115382.35,
+          115255.87,
+          108364.7,
+          101659.11
+        ],
+        "prior_8w_median": 110330.18,
+        "prior_8w_mean": 108122.18,
+        "prior_8w_mad": 6861.62,
+        "prior_8w_scaled_mad": 10173.04,
+        "diff_vs_median": -30877.35,
+        "pct_diff_vs_median": -27.99,
+        "diff_vs_mean": -28669.35,
+        "pct_diff_vs_mean": -26.52,
+        "robust_score": -3.04,
+        "passes_score_threshold": false,
+        "passes_pct_threshold": true,
+        "is_unusual": false,
+        "direction": null,
+        "thresholds_used": {
+          "robust_score_threshold": 3.5,
+          "pct_change_threshold": 15.0,
+          "status": "provisional",
+          "note": "Tune only on building cases, never on locked test cases."
+        },
+        "tool": "compare_periods",
+        "window": 8,
+        "baseline_start": "2017-04-24",
+        "baseline_end": "2017-06-18",
+        "sql": {
+          "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2017-04-24',\n            DATE '2017-06-19',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
+        }
+      }
+    },
+    {
+      "tool": "check_data",
+      "args": {
+        "start_date": "2017-06-19",
+        "end_date": "2017-06-25"
+      },
+      "result": {
+        "tool": "check_data",
+        "start_date": "2017-06-19",
+        "end_date": "2017-06-25",
+        "total_calendar_days": 7,
+        "missing_days_count": 0,
+        "missing_days": [],
+        "duplicate_checks": [
+          {
+            "table": "customers",
+            "key_columns": [
+              "customer_id"
+            ],
+            "total_rows": 99441,
+            "distinct_keys": 99441,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "orders",
+            "key_columns": [
+              "order_id"
+            ],
+            "total_rows": 99439,
+            "distinct_keys": 99439,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "order_items",
+            "key_columns": [
+              "order_id",
+              "order_item_id"
+            ],
+            "total_rows": 112648,
+            "distinct_keys": 112648,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "order_payments",
+            "key_columns": [
+              "order_id",
+              "payment_sequential"
+            ],
+            "total_rows": 103886,
+            "distinct_keys": 103886,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "order_reviews",
+            "key_columns": [
+              "review_id",
+              "order_id"
+            ],
+            "total_rows": 99224,
+            "distinct_keys": 99224,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "products",
+            "key_columns": [
+              "product_id"
+            ],
+            "total_rows": 32951,
+            "distinct_keys": 32951,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "sellers",
+            "key_columns": [
+              "seller_id"
+            ],
+            "total_rows": 3095,
+            "distinct_keys": 3095,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "product_category_name_translation",
+            "key_columns": [
+              "product_category_name"
+            ],
+            "total_rows": 71,
+            "distinct_keys": 71,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          }
+        ],
+        "tables_with_key_duplicates": [],
+        "tables_with_exact_duplicates": [],
+        "has_issues": false,
+        "sql": {
+          "missing_days": "WITH spine AS (\n        SELECT gs.day::DATE AS day\n        FROM GENERATE_SERIES(\n            DATE '2017-06-19',\n            DATE '2017-06-25',\n            INTERVAL 1 DAY\n        ) AS gs(day)\n    ),\n    daily AS (\n        SELECT\n            order_purchase_date AS day,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-06-19' AND DATE '2017-06-25'\n        GROUP BY order_purchase_date\n    )\n    SELECT\n        s.day,\n        COALESCE(d.orders, 0) AS orders,\n        COALESCE(d.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN daily d USING (day)\n    WHERE COALESCE(d.orders, 0) = 0\n    ORDER BY s.day",
+          "duplicates_customers": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT customer_id FROM customers)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM customers)) AS distinct_rows\n        FROM customers",
+          "duplicates_geolocation": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT geolocation_zip_code_prefix, geolocation_lat, geolocation_lng FROM geolocation)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM geolocation)) AS distinct_rows\n        FROM geolocation",
+          "duplicates_orders": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT order_id FROM orders)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM orders)) AS distinct_rows\n        FROM orders",
+          "duplicates_order_items": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, order_item_id FROM order_items)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM order_items)) AS distinct_rows\n        FROM order_items",
+          "duplicates_order_payments": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, payment_sequential FROM order_payments)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM order_payments)) AS distinct_rows\n        FROM order_payments",
+          "duplicates_order_reviews": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT review_id, order_id FROM order_reviews)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM order_reviews)) AS distinct_rows\n        FROM order_reviews",
+          "duplicates_products": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT product_id FROM products)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM products)) AS distinct_rows\n        FROM products",
+          "duplicates_sellers": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT seller_id FROM sellers)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM sellers)) AS distinct_rows\n        FROM sellers",
+          "duplicates_product_category_name_translation": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT product_category_name FROM product_category_name_translation)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM product_category_name_translation)) AS distinct_rows\n        FROM product_category_name_translation",
+          "target_window_orders_duplicates": "SELECT\n        COUNT(*) AS total_rows,\n        COUNT(DISTINCT order_id) AS distinct_keys\n    FROM orders\n    WHERE CAST(order_purchase_timestamp AS DATE)\n        BETWEEN DATE '2017-06-19' AND DATE '2017-06-25'",
+          "target_window_order_items_duplicates": "WITH window_items AS (\n        SELECT i.*\n        FROM order_items i\n        INNER JOIN orders o ON i.order_id = o.order_id\n        WHERE CAST(o.order_purchase_timestamp AS DATE)\n            BETWEEN DATE '2017-06-19' AND DATE '2017-06-25'\n    )\n    SELECT\n        COUNT(*) AS total_rows,\n        (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, order_item_id FROM window_items)) AS distinct_keys,\n        (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM window_items)) AS distinct_rows\n    FROM window_items",
+          "target_window_duplicate_revenue_brl": "WITH dup_groups AS (\n        SELECT\n            i.order_id,\n            i.order_item_id,\n            COUNT(*) AS row_cnt,\n            MAX(i.price) AS unit_price\n        FROM order_items i\n        INNER JOIN orders o ON i.order_id = o.order_id\n        WHERE o.order_status NOT IN ('canceled', 'unavailable')\n          AND CAST(o.order_purchase_timestamp AS DATE)\n              BETWEEN DATE '2017-06-19' AND DATE '2017-06-25'\n        GROUP BY i.order_id, i.order_item_id\n        HAVING COUNT(*) > 1\n    )\n    SELECT COALESCE(SUM((row_cnt - 1) * unit_price), 0.0) AS duplicate_revenue_brl\n    FROM dup_groups"
+        },
+        "reference_table_duplicate_checks": [
+          {
+            "table": "geolocation",
+            "key_columns": [
+              "geolocation_zip_code_prefix",
+              "geolocation_lat",
+              "geolocation_lng"
+            ],
+            "total_rows": 1000163,
+            "distinct_keys": 720154,
+            "duplicate_key_excess_rows": 280009,
+            "exact_full_row_duplicates": 261831
+          }
+        ],
+        "target_window_issues": {
+          "start_date": "2017-06-19",
+          "end_date": "2017-06-25",
+          "missing_days_count": 0,
+          "missing_days": [],
+          "orders_total_rows": 659,
+          "orders_key_duplicates": 0,
+          "order_items_total_rows": 735,
+          "order_items_key_duplicates": 0,
+          "order_items_exact_duplicates": 0,
+          "duplicate_revenue_brl": 0.0,
+          "target_week_revenue_brl": 79452.83,
+          "revenue_excluding_duplicates_brl": 79452.83,
+          "prior_8w_median_brl": 110330.18,
+          "prior_8w_mean_brl": 108122.18,
+          "remaining_change_vs_median_brl": -30877.35,
+          "remaining_change_vs_mean_brl": -28669.35,
+          "has_issues": false
+        }
+      }
+    },
+    {
+      "tool": "split_metric",
+      "args": {
+        "target_week": "2017-06-19"
+      },
+      "result": {
+        "tool": "split_metric",
+        "method": "symmetric_midpoint",
+        "target_week": "2017-06-19",
+        "target_week_end": "2017-06-25",
+        "baseline_start": "2017-04-24",
+        "baseline_end": "2017-06-18",
+        "window": 8,
+        "baseline": {
+          "revenue": 108122.17624999883,
+          "orders": 790.0,
+          "aov": 136.86351424050486
+        },
+        "target": {
+          "revenue": 79452.83000000016,
+          "orders": 653.0,
+          "aov": 121.67355283307835
+        },
+        "total_change": -28669.346249998664,
+        "total_pct_change": -26.515694785600445,
+        "order_effect": -17709.78909454045,
+        "aov_effect": -10959.557155458226,
+        "order_effect_share_pct": 61.77255993251425,
+        "aov_effect_share_pct": 38.227440067485794,
+        "reconciliation_diff": -1.4551915228366852e-11,
+        "sql": {
+          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-18'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2017-06-19' AND DATE '2017-06-25'"
+        }
+      }
+    },
+    {
+      "tool": "scan_segments",
+      "args": {
+        "target_week": "2017-06-19"
+      },
+      "result": {
+        "tool": "scan_segments",
+        "target_week": "2017-06-19",
+        "target_week_end": "2017-06-25",
+        "baseline_start": "2017-04-24",
+        "baseline_end": "2017-06-18",
+        "window": 8,
+        "dimensions": [
+          "category",
+          "customer_state",
+          "seller"
+        ],
+        "checked_segments_count": 20,
+        "filtered_out_count": 786,
+        "flagged_count": 1,
+        "flagged_segments": [
+          {
+            "dimension": "category",
+            "segment": "cool_stuff",
+            "direction": "spike",
+            "target_revenue": 9450.62,
+            "prior_8w_median_revenue": 7358.2,
+            "target_share_pct": 11.895,
+            "prior_8w_median_share_pct": 6.557,
+            "share_pct_diff": 81.4,
+            "share_robust_score": 6.72,
+            "estimated_impact_brl": 4240.82
+          }
+        ],
+        "has_issues": true,
+        "thresholds_used": {
+          "min_median_revenue": 3500.0,
+          "min_active_weeks": 6,
+          "score_threshold": 6.0,
+          "pct_change_threshold": 50.0
+        },
+        "sql": {
+          "total_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2017-04-24',\n            DATE '2017-06-19',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY week_start\n    )\n    SELECT s.week_start, COALESCE(w.revenue, 0.0) AS total_revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
+          "segment_weekly_category": "SELECT\n            r.week_start,\n            COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS segment,\n            SUM(i.price) AS revenue\n        FROM order_items i\n        INNER JOIN order_revenue r ON i.order_id = r.order_id\n        LEFT JOIN products p ON i.product_id = p.product_id\n        LEFT JOIN product_category_name_translation t\n            ON p.product_category_name = t.product_category_name\n        WHERE r.is_valid_revenue_order\n          AND r.order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY r.week_start, segment",
+          "segment_weekly_customer_state": "SELECT\n            r.week_start,\n            COALESCE(r.customer_state, 'unknown') AS segment,\n            SUM(r.item_revenue) AS revenue\n        FROM order_revenue r\n        WHERE r.is_valid_revenue_order\n          AND r.order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY r.week_start, segment",
+          "segment_weekly_seller": "SELECT\n            r.week_start,\n            COALESCE(i.seller_id, 'unknown') AS segment,\n            SUM(i.price) AS revenue\n        FROM order_items i\n        INNER JOIN order_revenue r ON i.order_id = r.order_id\n        WHERE r.is_valid_revenue_order\n          AND r.order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY r.week_start, segment"
+        }
+      }
+    },
+    {
+      "tool": "check_basket_and_price",
+      "args": {
+        "target_week": "2017-06-19"
+      },
+      "result": {
+        "tool": "check_basket_and_price",
+        "target_week": "2017-06-19",
+        "target_week_end": "2017-06-25",
+        "baseline_start": "2017-04-24",
+        "baseline_end": "2017-06-18",
+        "window": 8,
+        "basket": {
+          "flagged": false,
+          "direction": null,
+          "target_items_per_order": 1.1194,
+          "prior_8w_median_items_per_order": 1.127,
+          "pct_diff_vs_median": -0.67,
+          "robust_score": -0.76,
+          "estimated_impact_brl": -535.85
+        },
+        "checked_categories_count": 16,
+        "filtered_out_categories_count": 48,
+        "flagged_categories_count": 1,
+        "flagged_category_prices": [
+          {
+            "dimension": "category",
+            "segment": "bed_bath_table",
+            "direction": "drop",
+            "target_unit_price": 35.36,
+            "prior_8w_median_unit_price": 88.41,
+            "target_item_count": 76,
+            "pct_diff_vs_median": -60.0,
+            "robust_score": -7.81,
+            "estimated_impact_brl": -4031.92
+          }
+        ],
+        "has_issues": true,
+        "thresholds_used": {
+          "basket_score_threshold": 3.5,
+          "basket_pct_threshold": 5.0,
+          "min_category_items": 20,
+          "min_active_weeks": 6,
+          "price_score_threshold": 6.0,
+          "price_pct_threshold": 30.0
+        },
+        "sql": {
+          "basket_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2017-04-24',\n            DATE '2017-06-19',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_count), 0) AS total_items,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        COALESCE(w.orders, 0) AS orders,\n        COALESCE(w.total_items, 0) AS total_items,\n        COALESCE(w.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
+          "category_unit_price_weekly": "SELECT\n        r.week_start,\n        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,\n        COUNT(*) AS item_count,\n        COALESCE(SUM(i.price), 0.0) AS revenue\n    FROM order_items i\n    INNER JOIN order_revenue r ON i.order_id = r.order_id\n    LEFT JOIN products p ON i.product_id = p.product_id\n    LEFT JOIN product_category_name_translation t\n        ON p.product_category_name = t.product_category_name\n    WHERE r.is_valid_revenue_order\n      AND r.order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-25'\n    GROUP BY r.week_start, category"
+        }
+      }
+    },
+    {
+      "tool": "drill_down",
+      "args": {
+        "target_week": "2017-06-19",
+        "dimension": "category"
+      },
+      "result": {
+        "tool": "drill_down",
+        "dimension": "category",
+        "filters": {},
+        "target_week": "2017-06-19",
+        "target_week_end": "2017-06-25",
+        "baseline_start": "2017-04-24",
+        "baseline_end": "2017-06-18",
+        "window": 8,
+        "top_n": 10,
+        "total_segments": 64,
+        "total_baseline_revenue": 108122.17625000018,
+        "total_target_revenue": 79452.82999999999,
+        "total_change": -28669.34625000019,
+        "sum_segment_changes": -28669.346250000195,
+        "reconciliation_diff": -3.637978807091713e-12,
+        "table_change_reconciliation_diff": -3.637978807091713e-12,
+        "sum_excess_change": -2.5870416919815398e-12,
+        "table_excess_change_sum": -1.3642420526593924e-12,
+        "by_actual_change": [
+          {
+            "segment": "bed_bath_table",
+            "baseline_revenue": 7643.716250000042,
+            "target_revenue": 2687.5200000000023,
+            "change": -4956.19625000004,
+            "pct_change": -64.84013911426936,
+            "baseline_share": 0.07069517572719065,
+            "excess_change": -2929.411778872602,
+            "share_of_total_change_pct": 17.287440762622925
+          },
+          {
+            "segment": "auto",
+            "baseline_revenue": 5422.553750000008,
+            "target_revenue": 1381.92,
+            "change": -4040.633750000008,
+            "pct_change": -74.5153286862302,
+            "baseline_share": 0.05015209587959065,
+            "excess_change": -2602.8059480648158,
+            "share_of_total_change_pct": 14.093916599162009
+          },
+          {
+            "segment": "computers_accessories",
+            "baseline_revenue": 9130.900000000014,
+            "target_revenue": 5910.449999999999,
+            "change": -3220.4500000000153,
+            "pct_change": -35.269798157903494,
+            "baseline_share": 0.08444983551651365,
+            "excess_change": -799.3284248215218,
+            "share_of_total_change_pct": 11.233077908080984
+          },
+          {
+            "segment": "watches_gifts",
+            "baseline_revenue": 8106.716250000003,
+            "target_revenue": 5718.879999999999,
+            "change": -2387.836250000004,
+            "pct_change": -29.45503674191141,
+            "baseline_share": 0.07497736848410864,
+            "excess_change": -238.28411201524113,
+            "share_of_total_change_pct": 8.328882804573851
+          },
+          {
+            "segment": "garden_tools",
+            "baseline_revenue": 4399.8625000000075,
+            "target_revenue": 2095.0800000000004,
+            "change": -2304.782500000007,
+            "pct_change": -52.383057425090065,
+            "baseline_share": 0.04069343267588919,
+            "excess_change": -1138.128388513868,
+            "share_of_total_change_pct": 8.039187499784694
+          },
+          {
+            "segment": "toys",
+            "baseline_revenue": 4676.727500000019,
+            "target_revenue": 2618.79,
+            "change": -2057.937500000019,
+            "pct_change": -44.00379325072951,
+            "baseline_share": 0.04325410070535841,
+            "excess_change": -817.8707101457214,
+            "share_of_total_change_pct": 7.178180772085116
+          },
+          {
+            "segment": "unknown",
+            "baseline_revenue": 2268.633749999998,
+            "target_revenue": 300.48,
+            "change": -1968.1537499999981,
+            "pct_change": -86.75502381113742,
+            "baseline_share": 0.020982131776135005,
+            "excess_change": -1366.6097490468521,
+            "share_of_total_change_pct": 6.865010917366088
+          },
+          {
+            "segment": "sports_leisure",
+            "baseline_revenue": 7990.647500000022,
+            "target_revenue": 6198.289999999998,
+            "change": -1792.3575000000237,
+            "pct_change": -22.430691630434442,
+            "baseline_share": 0.0739038722410104,
+            "excess_change": 326.4182024932811,
+            "share_of_total_change_pct": 6.251825501601774
+          },
+          {
+            "segment": "cool_stuff",
+            "baseline_revenue": 7673.394999999998,
+            "target_revenue": 9450.619999999994,
+            "change": 1777.2249999999958,
+            "pct_change": 23.160869471726613,
+            "baseline_share": 0.07096966844486712,
+            "excess_change": 3811.878997893604,
+            "share_of_total_change_pct": -6.199042644720174
+          },
+          {
+            "segment": "consoles_games",
+            "baseline_revenue": 630.7299999999999,
+            "target_revenue": 2385.6800000000003,
+            "change": 1754.9500000000003,
+            "pct_change": 278.24108572606355,
+            "baseline_share": 0.005833493385682744,
+            "excess_change": 1922.192441721225,
+            "share_of_total_change_pct": -6.12134641891246
+          },
+          {
+            "segment": "other",
+            "baseline_revenue": 50178.29375000006,
+            "target_revenue": 40705.11999999999,
+            "change": -9473.173750000075,
+            "pct_change": -18.879027248709633,
+            "baseline_share": 0.4640888251636535,
+            "excess_change": 3831.94946937251,
+            "share_of_total_change_pct": 33.04286629835521,
+            "grouped_segment_count": 54
+          }
+        ],
+        "by_excess_change": [
+          {
+            "segment": "cool_stuff",
+            "baseline_revenue": 7673.394999999998,
+            "target_revenue": 9450.619999999994,
+            "change": 1777.2249999999958,
+            "pct_change": 23.160869471726613,
+            "baseline_share": 0.07096966844486712,
+            "excess_change": 3811.878997893604,
+            "share_of_total_change_pct": -6.199042644720174
+          },
+          {
+            "segment": "bed_bath_table",
+            "baseline_revenue": 7643.716250000042,
+            "target_revenue": 2687.5200000000023,
+            "change": -4956.19625000004,
+            "pct_change": -64.84013911426936,
+            "baseline_share": 0.07069517572719065,
+            "excess_change": -2929.411778872602,
+            "share_of_total_change_pct": 17.287440762622925
+          },
+          {
+            "segment": "auto",
+            "baseline_revenue": 5422.553750000008,
+            "target_revenue": 1381.92,
+            "change": -4040.633750000008,
+            "pct_change": -74.5153286862302,
+            "baseline_share": 0.05015209587959065,
+            "excess_change": -2602.8059480648158,
+            "share_of_total_change_pct": 14.093916599162009
+          },
+          {
+            "segment": "housewares",
+            "baseline_revenue": 5009.290000000035,
+            "target_revenue": 6000.509999999995,
+            "change": 991.2199999999593,
+            "pct_change": 19.787634574958773,
+            "baseline_share": 0.04632990357516992,
+            "excess_change": 2319.4680473256276,
+            "share_of_total_change_pct": -3.457421007637915
+          },
+          {
+            "segment": "consoles_games",
+            "baseline_revenue": 630.7299999999999,
+            "target_revenue": 2385.6800000000003,
+            "change": 1754.9500000000003,
+            "pct_change": 278.24108572606355,
+            "baseline_share": 0.005833493385682744,
+            "excess_change": 1922.192441721225,
+            "share_of_total_change_pct": -6.12134641891246
+          },
+          {
+            "segment": "furniture_decor",
+            "baseline_revenue": 4733.112500000023,
+            "target_revenue": 4977.049999999999,
+            "change": 243.93749999997635,
+            "pct_change": 5.15384960741954,
+            "baseline_share": 0.043775594093260914,
+            "excess_change": 1498.9551643591367,
+            "share_of_total_change_pct": -0.8508652338034207
+          },
+          {
+            "segment": "unknown",
+            "baseline_revenue": 2268.633749999998,
+            "target_revenue": 300.48,
+            "change": -1968.1537499999981,
+            "pct_change": -86.75502381113742,
+            "baseline_share": 0.020982131776135005,
+            "excess_change": -1366.6097490468521,
+            "share_of_total_change_pct": 6.865010917366088
+          },
+          {
+            "segment": "small_appliances",
+            "baseline_revenue": 1510.4212499999996,
+            "target_revenue": 2440.99,
+            "change": 930.5687500000001,
+            "pct_change": 61.609882011392536,
+            "baseline_share": 0.013969578696858657,
+            "excess_change": 1331.0674386268674,
+            "share_of_total_change_pct": -3.2458666545282453
+          },
+          {
+            "segment": "office_furniture",
+            "baseline_revenue": 1944.8612499999974,
+            "target_revenue": 2716.0899999999997,
+            "change": 771.2287500000023,
+            "pct_change": 39.65469259053844,
+            "baseline_share": 0.01798762582712993,
+            "excess_change": 1286.9222230534365,
+            "share_of_total_change_pct": -2.690081396606653
+          },
+          {
+            "segment": "garden_tools",
+            "baseline_revenue": 4399.8625000000075,
+            "target_revenue": 2095.0800000000004,
+            "change": -2304.782500000007,
+            "pct_change": -52.383057425090065,
+            "baseline_share": 0.04069343267588919,
+            "excess_change": -1138.128388513868,
+            "share_of_total_change_pct": 8.039187499784694
+          },
+          {
+            "segment": "other",
+            "baseline_revenue": 66885.60000000006,
+            "target_revenue": 45016.88999999999,
+            "change": -21868.710000000072,
+            "pct_change": -32.69569234633472,
+            "baseline_share": 0.6186112999182252,
+            "excess_change": -4133.52844848176,
+            "share_of_total_change_pct": 76.27906757727315,
+            "grouped_segment_count": 54
+          }
+        ],
+        "all_segments": [
+          {
+            "segment": "bed_bath_table",
+            "baseline_revenue": 7643.716250000042,
+            "target_revenue": 2687.5200000000023,
+            "change": -4956.19625000004,
+            "pct_change": -64.84013911426936,
+            "baseline_share": 0.07069517572719065,
+            "excess_change": -2929.411778872602,
+            "share_of_total_change_pct": 17.287440762622925
+          },
+          {
+            "segment": "auto",
+            "baseline_revenue": 5422.553750000008,
+            "target_revenue": 1381.92,
+            "change": -4040.633750000008,
+            "pct_change": -74.5153286862302,
+            "baseline_share": 0.05015209587959065,
+            "excess_change": -2602.8059480648158,
+            "share_of_total_change_pct": 14.093916599162009
+          },
+          {
+            "segment": "computers_accessories",
+            "baseline_revenue": 9130.900000000014,
+            "target_revenue": 5910.449999999999,
+            "change": -3220.4500000000153,
+            "pct_change": -35.269798157903494,
+            "baseline_share": 0.08444983551651365,
+            "excess_change": -799.3284248215218,
+            "share_of_total_change_pct": 11.233077908080984
+          },
+          {
+            "segment": "watches_gifts",
+            "baseline_revenue": 8106.716250000003,
+            "target_revenue": 5718.879999999999,
+            "change": -2387.836250000004,
+            "pct_change": -29.45503674191141,
+            "baseline_share": 0.07497736848410864,
+            "excess_change": -238.28411201524113,
+            "share_of_total_change_pct": 8.328882804573851
+          },
+          {
+            "segment": "garden_tools",
+            "baseline_revenue": 4399.8625000000075,
+            "target_revenue": 2095.0800000000004,
+            "change": -2304.782500000007,
+            "pct_change": -52.383057425090065,
+            "baseline_share": 0.04069343267588919,
+            "excess_change": -1138.128388513868,
+            "share_of_total_change_pct": 8.039187499784694
+          },
+          {
+            "segment": "toys",
+            "baseline_revenue": 4676.727500000019,
+            "target_revenue": 2618.79,
+            "change": -2057.937500000019,
+            "pct_change": -44.00379325072951,
+            "baseline_share": 0.04325410070535841,
+            "excess_change": -817.8707101457214,
+            "share_of_total_change_pct": 7.178180772085116
+          },
+          {
+            "segment": "unknown",
+            "baseline_revenue": 2268.633749999998,
+            "target_revenue": 300.48,
+            "change": -1968.1537499999981,
+            "pct_change": -86.75502381113742,
+            "baseline_share": 0.020982131776135005,
+            "excess_change": -1366.6097490468521,
+            "share_of_total_change_pct": 6.865010917366088
+          },
+          {
+            "segment": "sports_leisure",
+            "baseline_revenue": 7990.647500000022,
+            "target_revenue": 6198.289999999998,
+            "change": -1792.3575000000237,
+            "pct_change": -22.430691630434442,
+            "baseline_share": 0.0739038722410104,
+            "excess_change": 326.4182024932811,
+            "share_of_total_change_pct": 6.251825501601774
+          },
+          {
+            "segment": "cool_stuff",
+            "baseline_revenue": 7673.394999999998,
+            "target_revenue": 9450.619999999994,
+            "change": 1777.2249999999958,
+            "pct_change": 23.160869471726613,
+            "baseline_share": 0.07096966844486712,
+            "excess_change": 3811.878997893604,
+            "share_of_total_change_pct": -6.199042644720174
+          },
+          {
+            "segment": "consoles_games",
+            "baseline_revenue": 630.7299999999999,
+            "target_revenue": 2385.6800000000003,
+            "change": 1754.9500000000003,
+            "pct_change": 278.24108572606355,
+            "baseline_share": 0.005833493385682744,
+            "excess_change": 1922.192441721225,
+            "share_of_total_change_pct": -6.12134641891246
+          },
+          {
+            "segment": "telephony",
+            "baseline_revenue": 2143.5549999999967,
+            "target_revenue": 638.48,
+            "change": -1505.0749999999966,
+            "pct_change": -70.21396698475192,
+            "baseline_share": 0.019825303877011015,
+            "excess_change": -936.6964986384967,
+            "share_of_total_change_pct": 5.249770911675346
+          },
+          {
+            "segment": "luggage_accessories",
+            "baseline_revenue": 2518.4212499999994,
+            "target_revenue": 1134.85,
+            "change": -1383.5712499999995,
+            "pct_change": -54.938039059192334,
+            "baseline_share": 0.023292365519696014,
+            "excess_change": -715.7943579342689,
+            "share_of_total_change_pct": 4.825960236187772
+          },
+          {
+            "segment": "health_beauty",
+            "baseline_revenue": 8956.578750000008,
+            "target_revenue": 7719.199999999996,
+            "change": -1237.3787500000117,
+            "pct_change": -13.815305872233976,
+            "baseline_share": 0.08283757375814005,
+            "excess_change": 1137.520334582035,
+            "share_of_total_change_pct": 4.3160340637345485
+          },
+          {
+            "segment": "perfumery",
+            "baseline_revenue": 5031.127500000018,
+            "target_revenue": 3966.37,
+            "change": -1064.757500000018,
+            "pct_change": -21.16339727029407,
+            "baseline_share": 0.04653187416767344,
+            "excess_change": 269.2809121744515,
+            "share_of_total_change_pct": 3.7139231941851856
+          },
+          {
+            "segment": "housewares",
+            "baseline_revenue": 5009.290000000035,
+            "target_revenue": 6000.509999999995,
+            "change": 991.2199999999593,
+            "pct_change": 19.787634574958773,
+            "baseline_share": 0.04632990357516992,
+            "excess_change": 2319.4680473256276,
+            "share_of_total_change_pct": -3.457421007637915
+          },
+          {
+            "segment": "electronics",
+            "baseline_revenue": 1377.867499999999,
+            "target_revenue": 413.59000000000003,
+            "change": -964.2774999999989,
+            "pct_change": -69.98332568262185,
+            "baseline_share": 0.01274361604426175,
+            "excess_change": -598.926359150001,
+            "share_of_total_change_pct": 3.3634443268827328
+          },
+          {
+            "segment": "small_appliances",
+            "baseline_revenue": 1510.4212499999996,
+            "target_revenue": 2440.99,
+            "change": 930.5687500000001,
+            "pct_change": 61.609882011392536,
+            "baseline_share": 0.013969578696858657,
+            "excess_change": 1331.0674386268674,
+            "share_of_total_change_pct": -3.2458666545282453
+          },
+          {
+            "segment": "baby",
+            "baseline_revenue": 2026.8449999999964,
+            "target_revenue": 1204.8600000000001,
+            "change": -821.9849999999963,
+            "pct_change": -40.554901830184235,
+            "baseline_share": 0.018745876843188247,
+            "excess_change": -284.5529660227719,
+            "share_of_total_change_pct": 2.867121534032157
+          },
+          {
+            "segment": "office_furniture",
+            "baseline_revenue": 1944.8612499999974,
+            "target_revenue": 2716.0899999999997,
+            "change": 771.2287500000023,
+            "pct_change": 39.65469259053844,
+            "baseline_share": 0.01798762582712993,
+            "excess_change": 1286.9222230534365,
+            "share_of_total_change_pct": -2.690081396606653
+          },
+          {
+            "segment": "art",
+            "baseline_revenue": 910.9812499999998,
+            "target_revenue": 221.4,
+            "change": -689.5812499999998,
+            "pct_change": -75.69653601542294,
+            "baseline_share": 0.008425480152134825,
+            "excess_change": -448.02824219594225,
+            "share_of_total_change_pct": 2.4052911565780652
+          }
+        ],
+        "sql": {
+          "segment_revenue": "WITH base_rows AS (\n            SELECT\n                r.order_purchase_date,\n                COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS segment,\n                i.price AS revenue\n            FROM order_items i\n            INNER JOIN order_revenue r\n                ON i.order_id = r.order_id\n            LEFT JOIN products p\n                ON i.product_id = p.product_id\n            LEFT JOIN product_category_name_translation t\n                ON p.product_category_name = t.product_category_name\n            WHERE r.is_valid_revenue_order\n        ),\n    baseline AS (\n        SELECT\n            segment,\n            COALESCE(SUM(revenue), 0.0) / 8.0 AS baseline_revenue\n        FROM base_rows\n        WHERE order_purchase_date BETWEEN DATE '2017-04-24' AND DATE '2017-06-18'\n        GROUP BY segment\n    ),\n    target AS (\n        SELECT\n            segment,\n            COALESCE(SUM(revenue), 0.0) AS target_revenue\n        FROM base_rows\n        WHERE order_purchase_date BETWEEN DATE '2017-06-19' AND DATE '2017-06-25'\n        GROUP BY segment\n    )\n    SELECT\n        COALESCE(b.segment, t.segment) AS segment,\n        COALESCE(b.baseline_revenue, 0.0) AS baseline_revenue,\n        COALESCE(t.target_revenue, 0.0) AS target_revenue,\n        COALESCE(t.target_revenue, 0.0) - COALESCE(b.baseline_revenue, 0.0) AS change\n    FROM baseline b\n    FULL OUTER JOIN target t\n        ON b.segment = t.segment\n    ORDER BY ABS(COALESCE(t.target_revenue, 0.0) - COALESCE(b.baseline_revenue, 0.0)) DESC,\n             segment ASC"
+        },
+        "all_segments_count": 64
+      }
+    }
+  ],
+  "api_calls": 4,
+  "claim_check_passed": true,
+  "claim_rejections": []
+}

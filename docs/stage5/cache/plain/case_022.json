@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue surged significantly by 92.43% (+65,796.15 BRL) compared to the prior 8-week median, driven broadly across multiple top categories (such as computers_accessories and bed_bath_table) and states (SP, RJ, MG).",
+  "predicted_cause_type": "cannot_tell",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue of 136,980.35 BRL is 92.43% higher than the prior 8-week median of 71,184.20 BRL.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "medium",
+  "what_cannot_be_told": "The exact marketing campaign, external event, or promotional mechanics responsible for the broad-based surge cannot be definitively identified from transaction data alone.",
+  "baseline": "plain_llm",
+  "api_calls": 2
+}

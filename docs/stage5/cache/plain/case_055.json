@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the target week (2017-12-11) is 11.7% higher than the prior 8-week median, and overall performance is flagged as not unusual.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is BRL 188,812.70, which is higher than the prior 8-week median of BRL 169,037.48, with is_unusual set to false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Specific root causes for minor category-level shifts are unnecessary as the overall week is performing normally and above median revenue.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

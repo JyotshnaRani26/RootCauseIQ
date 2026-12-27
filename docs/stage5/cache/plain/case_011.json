@@ -1,0 +1,59 @@
+{
+  "finding": "Target week revenue was 156,090.80 BRL, down 17.29% (-32,625.94 BRL) compared to the prior 8-week median, though flagged as not statistically unusual. The decline is primarily driven by drops in the state of SP and home-related categories like bed_bath_table and housewares.",
+  "predicted_cause_type": "segment_drop",
+  "top_1": {
+    "dimension": "state",
+    "segment": "SP"
+  },
+  "top_3": [
+    {
+      "dimension": "state",
+      "segment": "SP"
+    },
+    {
+      "dimension": "category",
+      "segment": "bed_bath_table"
+    },
+    {
+      "dimension": "category",
+      "segment": "housewares"
+    }
+  ],
+  "ranked_causes": [
+    {
+      "cause_type": "segment_drop",
+      "dimension": "state",
+      "segment": "SP",
+      "estimated_impact_brl": 36628.06,
+      "reason": "State SP experienced a major revenue drop of 36,628.06 BRL, contributing significantly to the overall negative variance."
+    },
+    {
+      "cause_type": "segment_drop",
+      "dimension": "category",
+      "segment": "bed_bath_table",
+      "estimated_impact_brl": 8266.53,
+      "reason": "Bed bath table category saw a revenue decrease of 8,266.53 BRL (-52.04%)."
+    }
+  ],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 44894.59,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Revenue dropped by 17.29% vs prior 8-week median but is marked not unusual.",
+      "tool": "summary_table",
+      "sql": ""
+    },
+    {
+      "claim": "State SP dropped by 36,628.06 BRL.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "medium",
+  "what_cannot_be_told": "Exact underlying external or operational drivers for the localized drop in SP and specific categories cannot be determined from the summary table alone.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

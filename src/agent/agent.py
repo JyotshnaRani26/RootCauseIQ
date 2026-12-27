@@ -26,6 +26,9 @@ Available tools:
 
 Rules:
 - You have at most 6 tool steps.
+- Never attribute the whole revenue change to a single cause unless a tool result directly supports that exact full amount.
+- For duplicate rows, report `target_window_issues.duplicate_revenue_brl` as the BRL added by duplicates, and report the remaining change using `target_window_issues.remaining_change_vs_median_brl` and `target_window_issues.remaining_change_vs_mean_brl` directly from the tool output (never calculate it yourself).
+- Apply the same rule to all other causes (`segment_drop`, `basket_shrink`, `price_drop`, `missing_days`): report each cause's own tool-computed `estimated_impact_brl` separately from any remaining unexplained or organic change.
 - "Nothing unusual" and "Cannot tell" are valid answers when evidence does not support a specific cause.
 - Return ONLY a single valid JSON object with these exact keys:
   {
@@ -54,11 +57,11 @@ Rules:
   }
 
 For predicted_cause_type and top_1/top_3:
-- Use "nothing_wrong" with top_1=null, top_3=[] if nothing unusual happened.
-- Use "cannot_tell" with top_1=null, top_3=[] if evidence is inconclusive.
+- Use "nothing_wrong" ONLY when there is no unusual change and no data fault (finding must be "Nothing unusual", ranked_causes=[], top_1=null, top_3=[]). Never use "nothing_wrong" if finding reports a spike, drop, or data fault, and never put "nothing_wrong" inside ranked_causes.
+- Use "cannot_tell" with top_1=null, top_3=[] when an unusual change or anomaly exists but its cause cannot be determined or does not fit the other cause types.
 - For "segment_drop" or "price_drop", populate top_1 and top_3 with {"dimension": ..., "segment": ...} (e.g. dimension="category", "customer_state", or "seller").
 - For "basket_shrink", use dimension="basket", segment="items_per_order".
-- For "data_fault", use dimension="data_quality", segment="missing_days" or "duplicate_rows".
+- For "data_fault", check check_data's target_window_issues (missing_days_count, orders_key_duplicates, order_items_key_duplicates, order_items_exact_duplicates) and use dimension="data_quality", segment="missing_days" or "duplicate_rows".
 """
 
 
@@ -127,18 +130,64 @@ def _normalize_output(
         )
 
     pred_type = str(parsed.get("predicted_cause_type", "cannot_tell"))
+    finding = str(parsed.get("finding", "Cannot tell"))
+    ranked_causes = [
+        c for c in (parsed.get("ranked_causes") or [])
+        if not (isinstance(c, dict) and c.get("cause_type") == "nothing_wrong")
+    ]
     top_1 = parsed.get("top_1")
     top_3 = list(parsed.get("top_3") or [])
+
+    if pred_type == "nothing_wrong":
+        finding_lower = finding.lower()
+        reports_anomaly = any(
+            kw in finding_lower
+            for kw in ("spike", "drop", "surge", "fault", "duplicate", "missing", "anomal")
+        )
+        if ranked_causes or reports_anomaly:
+            pred_type = "cannot_tell"
+
     if pred_type in ("nothing_wrong", "cannot_tell"):
         top_1 = None
         top_3 = []
 
+    total_change_brl: float | None = None
+    for entry in tool_trace:
+        if entry["tool"] == "compare_periods" and isinstance(entry["result"], dict):
+            val = entry["result"].get("diff_vs_median")
+            if isinstance(val, (int, float)):
+                total_change_brl = round(float(val), 2)
+                break
+        if entry["tool"] == "split_metric" and isinstance(entry["result"], dict):
+            val = entry["result"].get("total_change")
+            if isinstance(val, (int, float)):
+                total_change_brl = round(float(val), 2)
+
+    attributed_brl = round(
+        sum(
+            float(c.get("estimated_impact_brl", 0.0))
+            for c in ranked_causes
+            if isinstance(c, dict) and isinstance(c.get("estimated_impact_brl"), (int, float))
+        ),
+        2,
+    )
+    remaining_brl = (
+        round(total_change_brl - attributed_brl, 2)
+        if total_change_brl is not None
+        else None
+    )
+
     return {
-        "finding": str(parsed.get("finding", "Cannot tell")),
+        "finding": finding,
         "predicted_cause_type": pred_type,
         "top_1": top_1,
         "top_3": top_3[:3],
-        "ranked_causes": list(parsed.get("ranked_causes") or []),
+        "ranked_causes": ranked_causes,
+        "attribution_summary": {
+            "total_change_vs_baseline_brl": total_change_brl,
+            "attributed_impact_brl": attributed_brl,
+            "remaining_change_brl": remaining_brl,
+        },
         "evidence": evidence_out,
         "confidence": str(parsed.get("confidence", "low")),
         "what_cannot_be_told": str(parsed.get("what_cannot_be_told", "")),
@@ -195,7 +244,7 @@ def run_agent(
     calls_before = llm_client.api_calls
 
     final_resp: LLMResponse | None = None
-    for _step in range(max_steps):
+    while len(tool_trace) < max_steps:
         resp = llm_client.generate(
             contents,
             system_instruction=SYSTEM_PROMPT,
@@ -209,10 +258,16 @@ def run_agent(
         contents.append(_model_turn_content(resp))
         tool_responses: list[tuple[str, dict[str, Any]]] = []
         for fc in resp.function_calls:
+            if len(tool_trace) >= max_steps:
+                tool_responses.append(
+                    (fc.name, {"error": f"Tool call limit ({max_steps}) reached; skipped."})
+                )
+                continue
             res = execute_tool(db_path, fc.name, fc.args)
-            tool_trace.append({"tool": fc.name, "args": fc.args, "result": res})
+            compact_res = _compact_tool_payload(res)
+            tool_trace.append({"tool": fc.name, "args": fc.args, "result": compact_res})
             tool_results.append(res)
-            tool_responses.append((fc.name, _compact_tool_payload(res)))
+            tool_responses.append((fc.name, compact_res))
         contents.append(llm_client.build_tool_response_content(tool_responses))
 
     if final_resp is None:
@@ -268,6 +323,7 @@ def run_agent(
 
     parsed["tool_steps_used"] = len(tool_trace)
     parsed["tools_called"] = [t["tool"] for t in tool_trace]
+    parsed["tool_results"] = tool_trace
     parsed["api_calls"] = llm_client.api_calls - calls_before
     parsed["claim_check_passed"] = passed
     parsed["claim_rejections"] = rejection_log

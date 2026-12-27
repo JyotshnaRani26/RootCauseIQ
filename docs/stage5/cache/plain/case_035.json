@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue increased by 46.3% (+59,193.1 BRL) compared to the prior 8-week median, driven primarily by a massive sales spike in the fixed_telephony category and state RJ, heavily concentrated in a single seller (b37c4c02bda3161a7546a4e6d222d5b2).",
+  "predicted_cause_type": "cannot_tell",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Seller b37c4c02bda3161a7546a4e6d222d5b2 contributed 26,880.00 BRL with 0 baseline revenue.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "The exact marketing or operational rationale behind the sudden high-volume seller activity.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

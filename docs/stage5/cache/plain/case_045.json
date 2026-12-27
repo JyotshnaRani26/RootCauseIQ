@@ -1,0 +1,23 @@
+{
+  "finding": "Target week revenue of 106,455.44 BRL is only 3.51% below the prior 8-week median (110,330.18 BRL) with a robust score of -0.38. This minor variance is considered normal operating fluctuation and is explicitly marked as not unusual.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is 106,455.44 BRL compared to the prior 8-week median of 110,330.18 BRL, yielding a -3.51% difference where is_unusual is false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "No unusual revenue drop exists to warrant identifying a specific root cause.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

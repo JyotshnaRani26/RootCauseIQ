@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the target week was 79,452.83 BRL, representing a moderate decline that falls within normal historical fluctuations (marked as not unusual).",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Overview flags is_unusual as false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "medium",
+  "what_cannot_be_told": "Exact operational details or external macro factors influencing minor weekly variance.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

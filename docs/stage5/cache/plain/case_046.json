@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue dropped significantly on December 25, 2017, due to the Christmas holiday, which is a normal seasonal pattern as consumer shopping activity pauses for the holiday.",
+  "predicted_cause_type": "cannot_tell",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is 44.57% lower than the prior 8-week median on Christmas Day.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Exact hourly traffic patterns throughout Christmas Day.",
+  "baseline": "plain_llm",
+  "api_calls": 2
+}

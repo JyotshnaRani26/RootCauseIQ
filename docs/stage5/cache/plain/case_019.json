@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2018-04-02 was 226,498.80 BRL, which is a 5.96% increase compared to the prior 8-week median of 213,762.02 BRL. This variation is well within normal operating thresholds and is not flagged as unusual.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue of 226,498.80 BRL is within normal expected variance (+5.96% vs median) with an is_unusual flag of false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Minor fluctuations across individual categories or sellers that do not significantly alter the overall stable revenue trend.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

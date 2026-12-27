@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2017-11-13 is BRL 169,407.17, which is 17.43% above the prior 8-week median, but within normal statistical variation (is_unusual = false).",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is within expected historical fluctuation ranges relative to the prior 8-week median.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Specific operational drivers for individual category fluctuations, as the overall week's performance is not unusual.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

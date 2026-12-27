@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2018-01-08 was within normal expected variation compared to the prior 8-week baseline.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue of 232,727.98 BRL is flagged as not unusual (is_unusual: false) with a 25.13% difference versus the prior 8-week median.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "No unusual revenue anomaly detected requiring deeper root-cause investigation.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

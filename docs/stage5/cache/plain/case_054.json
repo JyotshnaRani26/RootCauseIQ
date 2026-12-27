@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the target week was 81,217.44 BRL, which is within normal variation compared to the prior 8-week median.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "The summary table indicates is_unusual is false, showing the revenue drop is within expected historical variance.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Specific external factors or marketing events causing minor fluctuations across individual categories.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

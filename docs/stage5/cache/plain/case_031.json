@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2017-05-29 was 112,614.90 BRL, representing a 15.73% increase over the prior 8-week median, but evaluated as normal business variation with 'is_unusual' set to false.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue of 112,614.90 BRL compares to a prior 8-week median of 97,310.23 Bril/BRL with is_unusual marked as false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Exact daily promotional impacts or operational shifts within the week cannot be determined from weekly summary metrics alone.",
+  "baseline": "plain_llm",
+  "api_calls": 2
+}

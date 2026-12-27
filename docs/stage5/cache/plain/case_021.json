@@ -1,0 +1,23 @@
+{
+  "finding": "Target week revenue of 242,019.38 BRL is 17.67% above the prior 8-week median with no unusual negative anomalies detected.",
+  "predicted_cause_type": "cannot_tell",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is 242019.38 BRL, exceeding the prior 8-week median of 205679.26 BRL by 17.67%, and is_unusual is false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Specific external drivers for the positive growth across categories like auto and sports_leisure cannot be determined from summary tables alone.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

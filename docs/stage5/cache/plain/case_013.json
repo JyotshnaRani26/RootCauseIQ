@@ -1,0 +1,59 @@
+{
+  "finding": "Revenue dropped by 18.17% (-40,403.34 BRL) compared to the prior 8-week median, primarily driven by a significant decline in the computers_accessories category and decreases across key states like RJ and BA.",
+  "predicted_cause_type": "segment_drop",
+  "top_1": {
+    "dimension": "category",
+    "segment": "computers_accessories"
+  },
+  "top_3": [
+    {
+      "dimension": "category",
+      "segment": "computers_accessories"
+    },
+    {
+      "dimension": "category",
+      "segment": "sports_leisure"
+    },
+    {
+      "dimension": "category",
+      "segment": "health_beauty"
+    }
+  ],
+  "ranked_causes": [
+    {
+      "cause_type": "segment_drop",
+      "dimension": "category",
+      "segment": "computers_accessories",
+      "estimated_impact_brl": -12377.58,
+      "reason": "Computers & accessories category experienced a 56.40% revenue drop, contributing over 31% to the total weekly decline."
+    },
+    {
+      "cause_type": "segment_drop",
+      "dimension": "state",
+      "segment": "RJ",
+      "estimated_impact_brl": -9196.16,
+      "reason": "RJ state revenue dropped by 32.15%, contributing 23.63% of the total weekly revenue change."
+    }
+  ],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": -21573.74,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Computers and accessories dropped by 12,377.58 BRL (-56.40%)",
+      "tool": "summary_table",
+      "sql": ""
+    },
+    {
+      "claim": "RJ state revenue dropped by 9,196.16 BRL (-32.15%)",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Whether the drop in computers_accessories was due to out-of-stock items, supply chain issues, or external market trends.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

@@ -510,3 +510,183 @@ def test_resumable_runner_caches_never_caches_failures_and_limits(tmp_path: Path
         "plain_llm",
         "agent",
     }
+
+
+def test_parallel_tool_calls_cannot_exceed_six_step_cap_and_saves_tool_results(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "mini.duckdb"
+    _create_mini_db(db_path, "2018-04-16")
+
+    # 2 turns x 4 parallel tool calls = 8 requested, must execute at most 6.
+    four_calls = [
+        FunctionCallRecord(name="compare_periods", args={"target_week": "2018-04-16"})
+        for _ in range(4)
+    ]
+    fake_llm = FakeLLMClient(
+        [
+            LLMResponse(function_calls=four_calls),
+            LLMResponse(function_calls=four_calls),
+            LLMResponse(
+                text=json.dumps(
+                    {
+                        "finding": "Nothing unusual",
+                        "predicted_cause_type": "nothing_wrong",
+                        "top_1": None,
+                        "top_3": [],
+                        "ranked_causes": [],
+                        "evidence": [],
+                        "confidence": "medium",
+                        "what_cannot_be_told": "",
+                    }
+                )
+            ),
+        ]
+    )
+    res = run_agent(db_path, "2018-04-16", llm_client=fake_llm)
+    assert res["tool_steps_used"] == 6
+    assert len(res["tool_results"]) == 6
+    assert res["tool_results"][0]["tool"] == "compare_periods"
+    assert "target_revenue" in res["tool_results"][0]["result"]
+
+
+def test_spike_finding_cannot_stay_nothing_wrong() -> None:
+    from src.agent.agent import _normalize_output
+
+    parsed = {
+        "finding": "Revenue experienced a positive spike of +500.0 BRL.",
+        "predicted_cause_type": "nothing_wrong",
+        "top_1": None,
+        "top_3": [],
+        "ranked_causes": [
+            {
+                "cause_type": "nothing_wrong",
+                "dimension": "basket",
+                "segment": "items_per_order",
+                "estimated_impact_brl": 500.0,
+                "reason": "Higher basket.",
+            }
+        ],
+        "evidence": [],
+        "confidence": "high",
+        "what_cannot_be_told": "",
+    }
+    out = _normalize_output(parsed, [])
+    assert out["predicted_cause_type"] == "cannot_tell"
+    assert out["ranked_causes"] == []
+    assert out["top_1"] is None
+
+
+def test_check_data_isolates_target_window_duplicates_from_geolocation(
+    tmp_path: Path,
+) -> None:
+    from src.agent.tools import execute_tool
+
+    db_path = tmp_path / "mini_dup.duckdb"
+    _create_mini_db(db_path, "2018-04-16")
+    with duckdb.connect(str(db_path)) as con:
+        # Permanent geolocation duplicates should NOT flag target_window_issues.
+        con.execute("INSERT INTO geolocation VALUES ('01001', -23.5, -46.6)")
+        con.execute("INSERT INTO geolocation VALUES ('01001', -23.5, -46.6)")
+
+    clean_res = execute_tool(
+        db_path,
+        "check_data",
+        {"start_date": "2018-04-16", "end_date": "2018-04-22"},
+    )
+    assert clean_res["target_window_issues"]["has_issues"] is False
+    assert clean_res["has_issues"] is False
+    assert clean_res["reference_table_duplicate_checks"][0]["table"] == "geolocation"
+
+    # Now duplicate an order_items row inside the target week.
+    with duckdb.connect(str(db_path)) as con:
+        con.execute(
+            "INSERT INTO order_items "
+            "SELECT i.* FROM order_items i "
+            "INNER JOIN orders o ON i.order_id = o.order_id "
+            "WHERE CAST(o.order_purchase_timestamp AS DATE) = DATE '2018-04-16' "
+            "LIMIT 1"
+        )
+
+    dup_res = execute_tool(
+        db_path,
+        "check_data",
+        {"start_date": "2018-04-16", "end_date": "2018-04-22"},
+    )
+    assert dup_res["target_window_issues"]["order_items_key_duplicates"] == 1
+    assert dup_res["target_window_issues"]["duplicate_revenue_brl"] == 50.0
+    assert dup_res["target_window_issues"]["target_week_revenue_brl"] == 400.0
+    assert dup_res["target_window_issues"]["revenue_excluding_duplicates_brl"] == 350.0
+    assert dup_res["target_window_issues"]["remaining_change_vs_median_brl"] == -700.0
+    assert dup_res["target_window_issues"]["remaining_change_vs_mean_brl"] == -700.0
+    assert "target_window_duplicate_revenue_brl" in dup_res["sql"]
+    assert dup_res["target_window_issues"]["has_issues"] is True
+    assert dup_res["has_issues"] is True
+
+
+def test_agent_reports_duplicate_brl_separately_from_remaining_change(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "mini_dup_agent.duckdb"
+    _create_mini_db(db_path, "2018-04-16")
+    # Baseline median is 1050.0; target week without dups is 350.0; add 1 duplicate of 50.0 -> 400.0 (diff -650.0).
+    with duckdb.connect(str(db_path)) as con:
+        con.execute(
+            "INSERT INTO order_items "
+            "SELECT i.* FROM order_items i "
+            "INNER JOIN orders o ON i.order_id = o.order_id "
+            "WHERE CAST(o.order_purchase_timestamp AS DATE) = DATE '2018-04-16' "
+            "LIMIT 1"
+        )
+
+    fake_llm = FakeLLMClient(
+        [
+            LLMResponse(
+                function_calls=[
+                    FunctionCallRecord(
+                        name="compare_periods",
+                        args={"target_week": "2018-04-16"},
+                    ),
+                    FunctionCallRecord(
+                        name="check_data",
+                        args={"start_date": "2018-04-16", "end_date": "2018-04-22"},
+                    ),
+                ]
+            ),
+            LLMResponse(
+                text=json.dumps(
+                    {
+                        "finding": "Target revenue was 400.0 (-650.0 vs median 1050.0); duplicate rows added 50.0 BRL, leaving -700.0 BRL remaining drop.",
+                        "predicted_cause_type": "data_fault",
+                        "top_1": {"dimension": "data_quality", "segment": "duplicate_rows"},
+                        "top_3": [{"dimension": "data_quality", "segment": "duplicate_rows"}],
+                        "ranked_causes": [
+                            {
+                                "cause_type": "data_fault",
+                                "dimension": "data_quality",
+                                "segment": "duplicate_rows",
+                                "estimated_impact_brl": 50.0,
+                                "reason": "1 duplicate order_items row added 50.0 BRL; remaining change is -700.0 BRL.",
+                            }
+                        ],
+                        "evidence": [
+                            {
+                                "claim": "duplicate_revenue_brl is 50.0 out of 400.0 total target revenue.",
+                                "tool": "check_data",
+                                "sql": "target_window_duplicate_revenue_brl",
+                            }
+                        ],
+                        "confidence": "high",
+                        "what_cannot_be_told": "Why duplicate rows were inserted.",
+                    }
+                )
+            ),
+        ]
+    )
+
+    res = run_agent(db_path, "2018-04-16", llm_client=fake_llm)
+    assert res["claim_check_passed"] is True
+    assert res["attribution_summary"]["total_change_vs_baseline_brl"] == -650.0
+    assert res["attribution_summary"]["attributed_impact_brl"] == 50.0
+    assert res["attribution_summary"]["remaining_change_brl"] == -700.0
+

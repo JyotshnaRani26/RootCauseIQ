@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2018-07-30 reached BRL 263,311.13, representing a 32.99% increase over the prior 8-week median. However, this is classified as a normal fluctuation (is_unusual: false).",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is BRL 263,311.13 versus a median of BRL 197,988.09, with an is_unusual flag set to false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "The exact external marketing or promotional events driving the broad-based regional and categorical lift.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

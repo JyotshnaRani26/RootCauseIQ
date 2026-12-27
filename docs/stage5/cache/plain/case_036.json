@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the target week of 2017-07-31 was BRL 119,377.98, representing an 11.14% increase over the prior 8-week median. With a robust score of 1.36 and the anomaly flag set to false, this variation is well within normal historical fluctuations.",
+  "predicted_cause_type": "cannot_tell",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is within the normal range with a robust score of 1.36 and is_unusual = false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Specific daily transactional patterns or external market factors driving minor category and seller fluctuations.",
+  "baseline": "plain_llm",
+  "api_calls": 2
+}

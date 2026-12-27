@@ -1,0 +1,26 @@
+{
+  "finding": "Revenue for the week of 2017-04-10 was BRL 57,958.77, which is 27.87% lower than the prior 8-week median. However, this fluctuation falls within normal historical variance and is not flagged as unusual.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [
+    {
+      "cause_type": "nothing_wrong",
+      "dimension": "none",
+      "segment": "none",
+      "estimated_impact_brl": 0.0,
+      "reason": "The deviation is within expected normal variance based on historical data."
+    }
+  ],
+  "evidence": [
+    {
+      "claim": "Target revenue is within normal historical bounds with is_unusual set to false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "External macroeconomic factors or specific localized events driving minor category shifts.",
+  "baseline": "plain_llm",
+  "api_calls": 2
+}

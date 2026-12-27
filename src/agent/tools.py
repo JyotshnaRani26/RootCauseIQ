@@ -1,5 +1,6 @@
 """Tool declarations and execution wrapper for existing Stage 3 DuckDB tools."""
 
+from datetime import date
 from pathlib import Path
 from typing import Any
 import duckdb
@@ -154,6 +155,142 @@ TOOL_DECLARATIONS: list[dict[str, Any]] = [
 ]
 
 
+def _enrich_check_data_for_window(
+    con: duckdb.DuckDBPyConnection,
+    start_date: str,
+    end_date: str,
+    res: dict[str, Any],
+) -> dict[str, Any]:
+    """Isolate target-window duplicates in orders/order_items from permanent geolocation duplicates."""
+    orders_sql = f"""
+    SELECT
+        COUNT(*) AS total_rows,
+        COUNT(DISTINCT order_id) AS distinct_keys
+    FROM orders
+    WHERE CAST(order_purchase_timestamp AS DATE)
+        BETWEEN DATE '{start_date}' AND DATE '{end_date}'
+    """.strip()
+    o_total, o_distinct = con.execute(orders_sql).fetchone()
+    orders_key_dups = int(o_total - o_distinct)
+
+    items_sql = f"""
+    WITH window_items AS (
+        SELECT i.*
+        FROM order_items i
+        INNER JOIN orders o ON i.order_id = o.order_id
+        WHERE CAST(o.order_purchase_timestamp AS DATE)
+            BETWEEN DATE '{start_date}' AND DATE '{end_date}'
+    )
+    SELECT
+        COUNT(*) AS total_rows,
+        (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, order_item_id FROM window_items)) AS distinct_keys,
+        (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM window_items)) AS distinct_rows
+    FROM window_items
+    """.strip()
+    i_total, i_distinct_keys, i_distinct_rows = con.execute(items_sql).fetchone()
+    items_key_dups = int(i_total - i_distinct_keys)
+    items_exact_dups = int(i_total - i_distinct_rows)
+
+    dup_rev_sql = f"""
+    WITH dup_groups AS (
+        SELECT
+            i.order_id,
+            i.order_item_id,
+            COUNT(*) AS row_cnt,
+            MAX(i.price) AS unit_price
+        FROM order_items i
+        INNER JOIN orders o ON i.order_id = o.order_id
+        WHERE o.order_status NOT IN ('canceled', 'unavailable')
+          AND CAST(o.order_purchase_timestamp AS DATE)
+              BETWEEN DATE '{start_date}' AND DATE '{end_date}'
+        GROUP BY i.order_id, i.order_item_id
+        HAVING COUNT(*) > 1
+    )
+    SELECT COALESCE(SUM((row_cnt - 1) * unit_price), 0.0) AS duplicate_revenue_brl
+    FROM dup_groups
+    """.strip()
+    dup_rev_row = con.execute(dup_rev_sql).fetchone()
+    dup_rev_brl = round(float(dup_rev_row[0]) if dup_rev_row and dup_rev_row[0] is not None else 0.0, 2)
+
+    window_rev_sql = f"""
+    SELECT COALESCE(SUM(i.price), 0.0)
+    FROM order_items i
+    INNER JOIN orders o ON i.order_id = o.order_id
+    WHERE o.order_status NOT IN ('canceled', 'unavailable')
+      AND CAST(o.order_purchase_timestamp AS DATE)
+          BETWEEN DATE '{start_date}' AND DATE '{end_date}'
+    """.strip()
+    win_rev_row = con.execute(window_rev_sql).fetchone()
+    window_rev_brl = round(float(win_rev_row[0]) if win_rev_row and win_rev_row[0] is not None else 0.0, 2)
+    rev_excl_dups_brl = round(window_rev_brl - dup_rev_brl, 2)
+
+    prior_median_brl: float | None = None
+    prior_mean_brl: float | None = None
+    remaining_vs_median_brl: float | None = None
+    remaining_vs_mean_brl: float | None = None
+    if date.fromisoformat(start_date).weekday() == 0:
+        cmp_res = compare_periods(con, target_week=start_date, window=ROLLING_WINDOW)
+        prior_median_brl = round(float(cmp_res["prior_8w_median"]), 2)
+        prior_mean_brl = round(float(cmp_res["prior_8w_mean"]), 2)
+        remaining_vs_median_brl = round(rev_excl_dups_brl - prior_median_brl, 2)
+        remaining_vs_mean_brl = round(rev_excl_dups_brl - prior_mean_brl, 2)
+
+    missing_count = int(res.get("missing_days_count", 0))
+    target_has_issues = bool(
+        missing_count > 0
+        or orders_key_dups > 0
+        or items_key_dups > 0
+        or items_exact_dups > 0
+    )
+
+    non_geo_checks = [
+        c for c in res.get("duplicate_checks", []) if c.get("table") != "geolocation"
+    ]
+    geo_checks = [
+        c for c in res.get("duplicate_checks", []) if c.get("table") == "geolocation"
+    ]
+
+    enriched = dict(res)
+    enriched["duplicate_checks"] = non_geo_checks
+    enriched["reference_table_duplicate_checks"] = geo_checks
+    enriched["tables_with_key_duplicates"] = [
+        t for t in res.get("tables_with_key_duplicates", []) if t != "geolocation"
+    ]
+    enriched["tables_with_exact_duplicates"] = [
+        t for t in res.get("tables_with_exact_duplicates", []) if t != "geolocation"
+    ]
+    enriched["target_window_issues"] = {
+        "start_date": start_date,
+        "end_date": end_date,
+        "missing_days_count": missing_count,
+        "missing_days": list(res.get("missing_days", [])),
+        "orders_total_rows": int(o_total),
+        "orders_key_duplicates": orders_key_dups,
+        "order_items_total_rows": int(i_total),
+        "order_items_key_duplicates": items_key_dups,
+        "order_items_exact_duplicates": items_exact_dups,
+        "duplicate_revenue_brl": dup_rev_brl,
+        "target_week_revenue_brl": window_rev_brl,
+        "revenue_excluding_duplicates_brl": rev_excl_dups_brl,
+        "prior_8w_median_brl": prior_median_brl,
+        "prior_8w_mean_brl": prior_mean_brl,
+        "remaining_change_vs_median_brl": remaining_vs_median_brl,
+        "remaining_change_vs_mean_brl": remaining_vs_mean_brl,
+        "has_issues": target_has_issues,
+    }
+    enriched["has_issues"] = bool(
+        target_has_issues
+        or enriched["tables_with_key_duplicates"]
+        or enriched["tables_with_exact_duplicates"]
+    )
+    sql_map = dict(res.get("sql", {}))
+    sql_map["target_window_orders_duplicates"] = orders_sql
+    sql_map["target_window_order_items_duplicates"] = items_sql
+    sql_map["target_window_duplicate_revenue_brl"] = dup_rev_sql
+    enriched["sql"] = sql_map
+    return enriched
+
+
 def execute_tool(
     db_path: Path | str,
     name: str,
@@ -170,10 +307,16 @@ def execute_tool(
                     window=int(params.get("window", ROLLING_WINDOW)),
                 )
             if name == "check_data":
-                return check_data(
+                res = check_data(
                     con,
                     start_date=params["start_date"],
                     end_date=params["end_date"],
+                )
+                return _enrich_check_data_for_window(
+                    con,
+                    start_date=params["start_date"],
+                    end_date=params["end_date"],
+                    res=res,
                 )
             if name == "split_metric":
                 return split_metric(
