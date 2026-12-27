@@ -1,0 +1,134 @@
+[
+  {
+    "name": "T1_loose_drops_only",
+    "thresholds": {
+      "min_median_revenue": 1000.0,
+      "segment_score_threshold": 3.5,
+      "segment_pct_threshold": 25.0,
+      "basket_score_threshold": 3.0,
+      "basket_pct_threshold": 5.0,
+      "price_score_threshold": 3.5,
+      "price_pct_threshold": 15.0
+    },
+    "top_1_full": 10,
+    "top_3_full": 10,
+    "top_1_rate": 0.3125,
+    "top_3_rate": 0.3125,
+    "build_false_alarms": 7,
+    "build_false_alarm_rate": 0.875,
+    "missed_problems": 12,
+    "unflagged_weeks_checked": 26,
+    "unflagged_weeks_false_alarms": 19,
+    "unflagged_weeks_false_alarm_rate": 0.7308
+  },
+  {
+    "name": "T2_medium_drops_only",
+    "thresholds": {
+      "min_median_revenue": 2000.0,
+      "segment_score_threshold": 4.0,
+      "segment_pct_threshold": 35.0,
+      "basket_score_threshold": 3.0,
+      "basket_pct_threshold": 5.0,
+      "price_score_threshold": 4.0,
+      "price_pct_threshold": 20.0
+    },
+    "top_1_full": 10,
+    "top_3_full": 10,
+    "top_1_rate": 0.3125,
+    "top_3_rate": 0.3125,
+    "build_false_alarms": 6,
+    "build_false_alarm_rate": 0.75,
+    "missed_problems": 15,
+    "unflagged_weeks_checked": 26,
+    "unflagged_weeks_false_alarms": 11,
+    "unflagged_weeks_false_alarm_rate": 0.4231
+  },
+  {
+    "name": "T3_balanced_drops_only",
+    "thresholds": {
+      "min_median_revenue": 2500.0,
+      "segment_score_threshold": 4.5,
+      "segment_pct_threshold": 40.0,
+      "basket_score_threshold": 3.0,
+      "basket_pct_threshold": 5.0,
+      "price_score_threshold": 4.5,
+      "price_pct_threshold": 25.0
+    },
+    "top_1_full": 9,
+    "top_3_full": 9,
+    "top_1_rate": 0.2812,
+    "top_3_rate": 0.2812,
+    "build_false_alarms": 2,
+    "build_false_alarm_rate": 0.25,
+    "missed_problems": 17,
+    "unflagged_weeks_checked": 26,
+    "unflagged_weeks_false_alarms": 4,
+    "unflagged_weeks_false_alarm_rate": 0.1538
+  },
+  {
+    "name": "T4_high_vol_strict",
+    "thresholds": {
+      "min_median_revenue": 3000.0,
+      "segment_score_threshold": 5.0,
+      "segment_pct_threshold": 45.0,
+      "basket_score_threshold": 3.0,
+      "basket_pct_threshold": 5.0,
+      "price_score_threshold": 5.0,
+      "price_pct_threshold": 30.0
+    },
+    "top_1_full": 9,
+    "top_3_full": 9,
+    "top_1_rate": 0.2812,
+    "top_3_rate": 0.2812,
+    "build_false_alarms": 2,
+    "build_false_alarm_rate": 0.25,
+    "missed_problems": 18,
+    "unflagged_weeks_checked": 26,
+    "unflagged_weeks_false_alarms": 1,
+    "unflagged_weeks_false_alarm_rate": 0.0385
+  },
+  {
+    "name": "T5_strict_score_mid_vol",
+    "thresholds": {
+      "min_median_revenue": 2000.0,
+      "segment_score_threshold": 5.5,
+      "segment_pct_threshold": 45.0,
+      "basket_score_threshold": 3.0,
+      "basket_pct_threshold": 4.0,
+      "price_score_threshold": 5.5,
+      "price_pct_threshold": 25.0
+    },
+    "top_1_full": 9,
+    "top_3_full": 9,
+    "top_1_rate": 0.2812,
+    "top_3_rate": 0.2812,
+    "build_false_alarms": 2,
+    "build_false_alarm_rate": 0.25,
+    "missed_problems": 18,
+    "unflagged_weeks_checked": 26,
+    "unflagged_weeks_false_alarms": 1,
+    "unflagged_weeks_false_alarm_rate": 0.0385
+  },
+  {
+    "name": "T6_very_strict",
+    "thresholds": {
+      "min_median_revenue": 3500.0,
+      "segment_score_threshold": 6.0,
+      "segment_pct_threshold": 50.0,
+      "basket_score_threshold": 3.5,
+      "basket_pct_threshold": 5.0,
+      "price_score_threshold": 6.0,
+      "price_pct_threshold": 30.0
+    },
+    "top_1_full": 9,
+    "top_3_full": 9,
+    "top_1_rate": 0.2812,
+    "top_3_rate": 0.2812,
+    "build_false_alarms": 2,
+    "build_false_alarm_rate": 0.25,
+    "missed_problems": 20,
+    "unflagged_weeks_checked": 26,
+    "unflagged_weeks_false_alarms": 0,
+    "unflagged_weeks_false_alarm_rate": 0.0
+  }
+]
