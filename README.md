@@ -12,21 +12,14 @@ Every calculation is performed in Python and DuckDB SQL. When an LLM is enabled,
 
 ```mermaid
 flowchart LR
-    DB["Olist DuckDB Tables"] --> CMP["compare_periods (vs prior 8w median & MAD)"]
-    DB --> DATA["check_data (missing days & duplicate rows)"]
-    DB --> SPLIT["split_metric (Shapley order vs AOV)"]
-    DB --> SCAN["scan_segments (category, state, seller)"]
-    DB --> BP["check_basket_and_price (items/order & unit price)"]
-    CMP --> DET["Deterministic Detector / Agent"]
-    DATA --> DET
-    SPLIT --> DET
-    SCAN --> DET
-    BP --> DET
-    DET --> DRILL["drill_down (exact segment contributions)"]
-    DET --> OUT["Ranked Causes, Evidence SQL, & What Cannot Be Told"]
-    DRILL --> OUT
+    A[Olist orders data] --> B[Compare with past 8 weeks]
+    A --> C[Check data quality]
+    A --> D[Scan segments, baskets and prices]
+    B --> E[Detector script or agent]
+    C --> E
+    D --> E
+    E --> F[Finding, evidence and limits]
 ```
-
 ## Locked Results (20 Unseen Cases)
 
 Evaluated on 20 unseen test cases in the locked split (`16` planted problems, `4` normal control weeks), using `123` total Gemini API calls across the LLM methods.
