@@ -5,6 +5,7 @@ AGENTS.md
 # Raw data and generated local database
 data/raw/
 data/*.duckdb
+!data/app_olist.duckdb
 data/*.duckdb.wal
 
 # Python virtual environment and caches
