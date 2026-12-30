@@ -458,10 +458,10 @@ def test_resumable_runner_caches_never_caches_failures_and_limits(tmp_path: Path
         }
     )
 
-    # First run: case_a succeeds (agent + plain), case_b hits DailyQuotaExceededError on agent.
+    # First run: case_a succeeds (agent_sensitive + plain), case_b hits DailyQuotaExceededError on agent.
     llm1 = FakeLLMClient(
         [
-            LLMResponse(text=nothing_json),  # case_a agent
+            LLMResponse(text=nothing_json),  # case_a agent_sensitive
             LLMResponse(text=nothing_json),  # case_a plain
             DailyQuotaExceededError("500/day limit reached"),  # case_b agent fails
         ]
@@ -480,13 +480,13 @@ def test_resumable_runner_caches_never_caches_failures_and_limits(tmp_path: Path
     )
     assert res1["stopped_early"] is True
     assert res1["case_count_scored"] == 1
-    assert (cache_dir / "agent" / "case_a.json").exists()
-    assert not (cache_dir / "agent" / "case_b.json").exists()  # failed call not cached
+    assert (cache_dir / "agent_sensitive" / "case_a.json").exists()
+    assert not (cache_dir / "agent_sensitive" / "case_b.json").exists()  # failed call not cached
 
     # Second run resumes: skips case_a, runs only case_b!
     llm2 = FakeLLMClient(
         [
-            LLMResponse(text=nothing_json),  # case_b agent
+            LLMResponse(text=nothing_json),  # case_b agent_sensitive
             LLMResponse(text=nothing_json),  # case_b plain
         ]
     )
@@ -508,7 +508,7 @@ def test_resumable_runner_caches_never_caches_failures_and_limits(tmp_path: Path
         "gated",
         "detector",
         "plain_llm",
-        "agent",
+        "agent_sensitive",
     }
 
 
@@ -737,4 +737,156 @@ def test_agent_always_runs_four_baseline_detectors_in_code(tmp_path: Path) -> No
     assert res["tool_steps_used"] == 4
     assert res["api_calls"] == 1
     assert res["claim_check_passed"] is True
+
+
+def test_cautious_mode_does_not_prerun_detectors(tmp_path: Path) -> None:
+    db_path = tmp_path / "mini_cautious.duckdb"
+    _create_mini_db(db_path, "2018-04-16")
+
+    fake_llm = FakeLLMClient(
+        [
+            LLMResponse(
+                function_calls=[
+                    FunctionCallRecord(
+                        name="compare_periods",
+                        args={"target_week": "2018-04-16"},
+                    )
+                ]
+            ),
+            LLMResponse(
+                text=json.dumps(
+                    {
+                        "finding": "Nothing unusual",
+                        "predicted_cause_type": "nothing_wrong",
+                        "top_1": None,
+                        "top_3": [],
+                        "ranked_causes": [],
+                        "evidence": [
+                            {
+                                "claim": "Target revenue was 350.0.",
+                                "tool": "compare_periods",
+                                "sql": "weekly_series",
+                            }
+                        ],
+                        "confidence": "high",
+                        "what_cannot_be_told": "",
+                    }
+                )
+            ),
+        ]
+    )
+    res = run_agent(db_path, "2018-04-16", llm_client=fake_llm, agent_mode="cautious")
+    assert res["agent_mode"] == "cautious"
+    assert res["tools_called"] == ["compare_periods"]
+    assert res["tool_steps_used"] == 1
+    assert res["claim_check_passed"] is True
+
+
+def test_locked_split_runs_all_methods_separate_caches_and_markdown_report(
+    tmp_path: Path,
+) -> None:
+    src_db = tmp_path / "src.duckdb"
+    _create_mini_db(src_db, "2018-04-16")
+
+    answers = [
+        {
+            "case_id": "locked_001",
+            "split": "locked",
+            "target_week": "2018-04-16",
+            "scenario": "nothing_wrong",
+            "causes": [],
+            "revenue_delta_pct": 0.0,
+        },
+        {
+            "case_id": "locked_002",
+            "split": "locked",
+            "target_week": "2018-04-16",
+            "scenario": "basket_shrink",
+            "causes": [{"cause_type": "basket_shrink", "segments": []}],
+            "revenue_delta_pct": -5.0,
+        },
+    ]
+    recipes = [
+        {
+            "case_id": "locked_001",
+            "target_week": "2018-04-16",
+            "mutations": [{"kind": "nothing_wrong"}],
+        },
+        {
+            "case_id": "locked_002",
+            "target_week": "2018-04-16",
+            "mutations": [{"kind": "nothing_wrong"}],
+        },
+    ]
+    answers_path = tmp_path / "locked_answers.json"
+    recipes_path = tmp_path / "locked_recipes.json"
+    answers_path.write_text(json.dumps(answers), encoding="utf-8")
+    recipes_path.write_text(json.dumps(recipes), encoding="utf-8")
+
+    nothing_json = json.dumps(
+        {
+            "finding": "Nothing unusual",
+            "predicted_cause_type": "nothing_wrong",
+            "top_1": None,
+            "top_3": [],
+            "ranked_causes": [],
+            "evidence": [],
+            "confidence": "high",
+            "what_cannot_be_told": "",
+        }
+    )
+    basket_json = json.dumps(
+        {
+            "finding": "Basket shrink detected.",
+            "predicted_cause_type": "basket_shrink",
+            "top_1": {"dimension": "basket", "segment": "items_per_order"},
+            "top_3": [{"dimension": "basket", "segment": "items_per_order"}],
+            "ranked_causes": [],
+            "evidence": [],
+            "confidence": "high",
+            "what_cannot_be_told": "",
+        }
+    )
+
+    # 2 cases x (cautious + sensitive + plain) = 6 LLM calls
+    fake_llm = FakeLLMClient(
+        [
+            LLMResponse(text=nothing_json),
+            LLMResponse(text=nothing_json),
+            LLMResponse(text=nothing_json),
+            LLMResponse(text=nothing_json),
+            LLMResponse(text=basket_json),
+            LLMResponse(text=nothing_json),
+        ]
+    )
+    cache_dir = tmp_path / "final_cache"
+    out_dir = tmp_path / "final_out"
+    res = run_building_cases(
+        split="locked",
+        mode="all",
+        cache_dir=cache_dir,
+        out_dir=out_dir,
+        answers_path=answers_path,
+        recipes_path=recipes_path,
+        src_db_path=src_db,
+        llm_client=fake_llm,
+    )
+    assert res["split"] == "locked"
+    assert res["case_count_scored"] == 2
+    assert set(res["scores"].keys()) == {
+        "always_pick",
+        "gated",
+        "detector",
+        "plain_llm",
+        "agent_cautious",
+        "agent_sensitive",
+    }
+    assert (cache_dir / "agent_cautious" / "locked_001.json").exists()
+    assert (cache_dir / "agent_sensitive" / "locked_001.json").exists()
+    assert (cache_dir / "plain" / "locked_001.json").exists()
+    assert (out_dir / "locked_results.json").exists()
+    md = (out_dir / "locked_summary.md").read_text(encoding="utf-8")
+    assert "## By Problem Type" in md
+    assert "API Calls" in md
+    assert "1/1 (100.0%)" in md
 

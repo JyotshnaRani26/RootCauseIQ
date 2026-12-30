@@ -1,4 +1,4 @@
-"""Resumable runner for the 40 building cases with caching, rate-limit, and scoring."""
+"""Resumable runner for building and locked evaluation cases with caching, rate-limit, and scoring."""
 
 import argparse
 import json
@@ -16,6 +16,8 @@ from eval.config import (
     BUILD_ANSWERS_PATH,
     BUILD_RECIPES_PATH,
     BUILD_RESULTS_JSON,
+    LOCKED_ANSWERS_PATH,
+    LOCKED_RECIPES_PATH,
 )
 from eval.materialize import materialize_case_db
 from eval.scorer import score_predictions
@@ -29,8 +31,10 @@ from src.agent.llm_client import (
 from src.agent.plain_baseline import run_plain_llm_baseline
 from src.load_data import DB_PATH
 
-DEFAULT_CACHE_DIR = Path("docs/stage5/cache")
-DEFAULT_OUT_DIR = Path("docs/stage5")
+DEFAULT_BUILD_CACHE_DIR = Path("docs/stage5/cache")
+DEFAULT_BUILD_OUT_DIR = Path("docs/stage5")
+DEFAULT_LOCKED_CACHE_DIR = Path("docs/final/cache")
+DEFAULT_LOCKED_OUT_DIR = Path("docs/final")
 
 
 def _load_json(path: Path) -> Any:
@@ -42,49 +46,142 @@ def _save_json(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
+def _fmt_count_pct(count: int, total: int, rate: float | None) -> str:
+    if total <= 0 or rate is None:
+        return "0/0 (N/A)"
+    return f"{count}/{total} ({rate * 100.0:.1f}%)"
+
+
 def _format_comparison_md(
     scores: dict[str, dict[str, Any]],
     *,
+    split: str,
     case_count: int,
     total_api_calls: int,
+    api_calls_by_method: dict[str, int],
     stopped_early: bool,
 ) -> str:
+    method_order = (
+        "always_pick",
+        "gated",
+        "detector",
+        "plain_llm",
+        "agent_cautious",
+        "agent_sensitive",
+    )
     lines = [
-        f"# Stage 5 Building-Case Evaluation ({case_count} cases)",
+        f"# Evaluation Summary ({split} split, {case_count} cases)",
         "",
         f"- Total API calls this run: `{total_api_calls}`",
+        f"- API calls by method (cached + run): `{json.dumps(api_calls_by_method)}`",
         f"- Stopped early (daily limit / rate limit): `{stopped_early}`",
         "",
-        "| Method | Top-1 Rate | Top-3 Rate | False Alarm Rate | Missed Rate |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "## Overall",
+        "",
+        "| Method | Top-1 Correct | Top-3 Correct | Missed | False Alarms | API Calls |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for name in ("always_pick", "gated", "detector", "plain_llm", "agent"):
+    for name in method_order:
         if name not in scores:
             continue
         s = scores[name]
+        n_prob = int(s["problem_cases"])
+        n_norm = int(s["nothing_wrong_cases"])
         lines.append(
-            f"| {name} | {s['top_1_rate']} | {s['top_3_rate']} | "
-            f"{s['false_alarm_rate']} | {s['missed_problem_rate']} |"
+            f"| {name} | "
+            f"{_fmt_count_pct(s['top_1_full'], n_prob, s['top_1_rate'])} | "
+            f"{_fmt_count_pct(s['top_3_full'], n_prob, s['top_3_rate'])} | "
+            f"{_fmt_count_pct(s['missed_problems'], n_prob, s['missed_problem_rate'])} | "
+            f"{_fmt_count_pct(s['false_alarms'], n_norm, s['false_alarm_rate'])} | "
+            f"{api_calls_by_method.get(name, 0)} |"
         )
+
+    scenarios: list[str] = sorted(
+        {sc for s in scores.values() for sc in s.get("by_scenario", {}).keys()}
+    )
+    if scenarios:
+        lines.extend(
+            [
+                "",
+                "## By Problem Type",
+                "",
+                "| Problem Type | Method | Cases | Top-1 Correct | Top-3 Correct | Missed / False Alarms |",
+                "| --- | --- | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for sc in scenarios:
+            for name in method_order:
+                if name not in scores:
+                    continue
+                grp = scores[name].get("by_scenario", {}).get(sc)
+                if not grp:
+                    continue
+                cnt = int(grp["count"])
+                if sc == "nothing_wrong":
+                    fa_str = _fmt_count_pct(
+                        grp["false_alarms"], cnt, grp["false_alarm_rate"]
+                    )
+                    lines.append(
+                        f"| {sc} | {name} | {cnt} | N/A | N/A | {fa_str} |"
+                    )
+                else:
+                    t1_str = _fmt_count_pct(grp["top_1_full"], cnt, grp["top_1_rate"])
+                    t3_str = _fmt_count_pct(grp["top_3_full"], cnt, grp["top_3_rate"])
+                    m_str = _fmt_count_pct(grp["missed"], cnt, grp["missed_rate"])
+                    lines.append(
+                        f"| {sc} | {name} | {cnt} | {t1_str} | {t3_str} | {m_str} |"
+                    )
+
     lines.append("")
     return "\n".join(lines)
 
 
+def _requested_methods(mode: str) -> tuple[bool, bool, bool]:
+    """Return (run_plain, run_cautious, run_sensitive) for a CLI mode."""
+    if mode == "all":
+        return True, True, True
+    if mode == "both":
+        return True, False, True
+    if mode == "plain":
+        return True, False, False
+    if mode == "cautious":
+        return False, True, False
+    if mode == "sensitive":
+        return False, False, True
+    raise ValueError(f"Unsupported mode: {mode!r}")
+
+
 def run_building_cases(
     *,
+    split: str = "build",
     limit: int | None = None,
-    mode: str = "both",
-    cache_dir: Path | str = DEFAULT_CACHE_DIR,
-    out_dir: Path | str = DEFAULT_OUT_DIR,
-    answers_path: Path | str = BUILD_ANSWERS_PATH,
-    recipes_path: Path | str = BUILD_RECIPES_PATH,
+    mode: str = "all",
+    cache_dir: Path | str | None = None,
+    out_dir: Path | str | None = None,
+    answers_path: Path | str | None = None,
+    recipes_path: Path | str | None = None,
     src_db_path: Path | str = DB_PATH,
     llm_client: Any = None,
 ) -> dict[str, Any]:
-    """Run agent and/or plain-LLM baseline on building cases, caching each result."""
+    """Run baselines and agent modes on build or locked cases, caching each result."""
+    if split not in ("build", "locked"):
+        raise ValueError(f"split must be 'build' or 'locked', got {split!r}")
+
+    if answers_path is None:
+        answers_path = BUILD_ANSWERS_PATH if split == "build" else LOCKED_ANSWERS_PATH
+    if recipes_path is None:
+        recipes_path = BUILD_RECIPES_PATH if split == "build" else LOCKED_RECIPES_PATH
+    if cache_dir is None:
+        cache_dir = DEFAULT_BUILD_CACHE_DIR if split == "build" else DEFAULT_LOCKED_CACHE_DIR
+    if out_dir is None:
+        out_dir = DEFAULT_BUILD_OUT_DIR if split == "build" else DEFAULT_LOCKED_OUT_DIR
+
+    run_plain, run_cautious, run_sensitive = _requested_methods(mode)
+
     cache_root = Path(cache_dir)
     out_root = Path(out_dir)
-    agent_cache = cache_root / "agent"
+    cautious_cache = cache_root / "agent_cautious"
+    sensitive_cache = cache_root / "agent_sensitive"
     plain_cache = cache_root / "plain"
     quota_state_path = cache_root / "quota_state.json"
 
@@ -106,7 +203,8 @@ def run_building_cases(
             quota_state_path=quota_state_path,
         )
 
-    agent_preds: dict[str, dict[str, Any]] = {}
+    cautious_preds: dict[str, dict[str, Any]] = {}
+    sensitive_preds: dict[str, dict[str, Any]] = {}
     plain_preds: dict[str, dict[str, Any]] = {}
     det_preds: dict[str, dict[str, Any]] = {}
     gated_preds: dict[str, dict[str, Any]] = {}
@@ -116,43 +214,63 @@ def run_building_cases(
     stopped_early = False
     stop_reason: str | None = None
 
-    tmp_dir = Path(tempfile.mkdtemp(prefix="rcq_stage5_"))
+    tmp_dir = Path(tempfile.mkdtemp(prefix=f"rcq_{split}_"))
     try:
         for ans in answers:
             cid = ans["case_id"]
             recipe = recipes_by_id[cid]
             target_week = ans["target_week"]
 
-            agent_file = agent_cache / f"{cid}.json"
+            cautious_file = cautious_cache / f"{cid}.json"
+            sensitive_file = sensitive_cache / f"{cid}.json"
             plain_file = plain_cache / f"{cid}.json"
-
-            need_agent = mode in ("agent", "both") and not agent_file.exists()
-            need_plain = mode in ("plain", "both") and not plain_file.exists()
 
             case_db = materialize_case_db(recipe, Path(src_db_path), tmp_dir)
 
-            # Deterministic baselines for apples-to-apples comparison on the same cases.
             always_preds[cid] = run_always_pick_baseline(case_db, target_week)
             gated_preds[cid] = run_gated_baseline(case_db, target_week)
             det_preds[cid] = run_detector_baseline(case_db, target_week)
 
-            if mode in ("agent", "both"):
-                if agent_file.exists():
-                    agent_preds[cid] = _load_json(agent_file)
-                elif need_agent:
+            if run_cautious:
+                if cautious_file.exists():
+                    cautious_preds[cid] = _load_json(cautious_file)
+                else:
                     try:
-                        res = run_agent(case_db, target_week, llm_client=llm_client)
-                        _save_json(agent_file, res)
-                        agent_preds[cid] = res
+                        res = run_agent(
+                            case_db,
+                            target_week,
+                            llm_client=llm_client,
+                            agent_mode="cautious",
+                        )
+                        _save_json(cautious_file, res)
+                        cautious_preds[cid] = res
                     except (DailyQuotaExceededError, RateLimitError) as exc:
                         stopped_early = True
                         stop_reason = str(exc)
                         break
 
-            if mode in ("plain", "both"):
+            if run_sensitive:
+                if sensitive_file.exists():
+                    sensitive_preds[cid] = _load_json(sensitive_file)
+                else:
+                    try:
+                        res = run_agent(
+                            case_db,
+                            target_week,
+                            llm_client=llm_client,
+                            agent_mode="sensitive",
+                        )
+                        _save_json(sensitive_file, res)
+                        sensitive_preds[cid] = res
+                    except (DailyQuotaExceededError, RateLimitError) as exc:
+                        stopped_early = True
+                        stop_reason = str(exc)
+                        break
+
+            if run_plain:
                 if plain_file.exists():
                     plain_preds[cid] = _load_json(plain_file)
-                elif need_plain:
+                else:
                     try:
                         res = run_plain_llm_baseline(
                             case_db, target_week, llm_client=llm_client
@@ -166,85 +284,116 @@ def run_building_cases(
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    # Score only cases that have predictions for the requested mode(s).
-    if mode == "agent":
-        scored_ids = set(agent_preds.keys())
-    elif mode == "plain":
-        scored_ids = set(plain_preds.keys())
-    else:
-        scored_ids = set(agent_preds.keys()) & set(plain_preds.keys())
+    active_sets: list[set[str]] = []
+    if run_cautious:
+        active_sets.append(set(cautious_preds.keys()))
+    if run_sensitive:
+        active_sets.append(set(sensitive_preds.keys()))
+    if run_plain:
+        active_sets.append(set(plain_preds.keys()))
 
+    scored_ids = set.intersection(*active_sets) if active_sets else set()
     scored_answers = [a for a in answers if a["case_id"] in scored_ids]
+
     scores: dict[str, dict[str, Any]] = {}
     if scored_answers:
         scores["always_pick"] = score_predictions(scored_answers, always_preds)
         scores["gated"] = score_predictions(scored_answers, gated_preds)
         scores["detector"] = score_predictions(scored_answers, det_preds)
-        if mode in ("plain", "both"):
+        if run_plain:
             scores["plain_llm"] = score_predictions(scored_answers, plain_preds)
-        if mode in ("agent", "both"):
-            scores["agent"] = score_predictions(scored_answers, agent_preds)
+        if run_cautious:
+            scores["agent_cautious"] = score_predictions(scored_answers, cautious_preds)
+        if run_sensitive:
+            scores["agent_sensitive"] = score_predictions(scored_answers, sensitive_preds)
+
+    api_calls_by_method = {
+        "always_pick": 0,
+        "gated": 0,
+        "detector": 0,
+        "plain_llm": sum(int(plain_preds[cid].get("api_calls", 0)) for cid in scored_ids)
+        if run_plain
+        else 0,
+        "agent_cautious": sum(int(cautious_preds[cid].get("api_calls", 0)) for cid in scored_ids)
+        if run_cautious
+        else 0,
+        "agent_sensitive": sum(int(sensitive_preds[cid].get("api_calls", 0)) for cid in scored_ids)
+        if run_sensitive
+        else 0,
+    }
 
     total_api_calls = llm_client.api_calls - calls_start
     summary = {
+        "split": split,
         "case_count_requested": len(answers),
         "case_count_scored": len(scored_answers),
         "total_api_calls": total_api_calls,
+        "api_calls_by_method": api_calls_by_method,
         "stopped_early": stopped_early,
         "stop_reason": stop_reason,
         "scores": scores,
         "stage4_reference_path": str(BUILD_RESULTS_JSON),
     }
 
-    _save_json(out_root / "stage5_results.json", summary)
+    prefix = "stage5" if split == "build" else "locked"
+    _save_json(out_root / f"{prefix}_results.json", summary)
     md = _format_comparison_md(
         scores,
+        split=split,
         case_count=len(scored_answers),
         total_api_calls=total_api_calls,
+        api_calls_by_method=api_calls_by_method,
         stopped_early=stopped_early,
     )
-    (out_root / "stage5_summary.md").write_text(md, encoding="utf-8")
+    (out_root / f"{prefix}_summary.md").write_text(md, encoding="utf-8")
     return summary
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run RootCauseIQ Stage 5 agent and plain-LLM baseline on building cases."
+        description="Run RootCauseIQ Stage 5/6 agent modes and baselines on build or locked cases."
+    )
+    parser.add_argument(
+        "--split",
+        choices=("build", "locked"),
+        default="build",
+        help="Which case split to run: 'build' (40) or 'locked' (20).",
     )
     parser.add_argument(
         "--limit",
         type=int,
         default=None,
-        help="Optional max number of building cases to run (e.g. --limit 2).",
+        help="Optional max number of cases to run (e.g. --limit 2).",
     )
     parser.add_argument(
         "--mode",
-        choices=("agent", "plain", "both"),
-        default="both",
-        help="Which LLM method(s) to run (default: both).",
+        choices=("all", "both", "cautious", "sensitive", "plain"),
+        default="all",
+        help="Which LLM method(s) to run (default: all).",
     )
     parser.add_argument(
         "--cache-dir",
         type=Path,
-        default=DEFAULT_CACHE_DIR,
+        default=None,
         help="Directory for per-case result cache and daily quota state.",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=DEFAULT_OUT_DIR,
-        help="Directory for stage5_results.json and stage5_summary.md.",
+        default=None,
+        help="Directory for results JSON and summary Markdown.",
     )
     args = parser.parse_args()
 
     summary = run_building_cases(
+        split=args.split,
         limit=args.limit,
         mode=args.mode,
         cache_dir=args.cache_dir,
         out_dir=args.out_dir,
     )
     print(
-        f"Completed {summary['case_count_scored']}/{summary['case_count_requested']} cases "
+        f"[{summary['split']}] Completed {summary['case_count_scored']}/{summary['case_count_requested']} cases "
         f"in {summary['total_api_calls']} API calls. "
         f"stopped_early={summary['stopped_early']}"
     )

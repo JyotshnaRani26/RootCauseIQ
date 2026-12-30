@@ -65,6 +65,58 @@ For predicted_cause_type and top_1/top_3:
 - For "data_fault", check check_data's target_window_issues (missing_days_count, orders_key_duplicates, order_items_key_duplicates, order_items_exact_duplicates) and use dimension="data_quality", segment="missing_days" or "duplicate_rows".
 """
 
+CAUTIOUS_SYSTEM_PROMPT = """You are RootCauseIQ, a revenue root-cause analysis agent.
+You investigate why weekly revenue changed in an Olist DuckDB database using ONLY the provided tools.
+Never invent any number. Every number you mention in your final answer must come directly from a tool output.
+
+Available tools:
+- compare_periods(target_week, window=8): check if target_week is unusual vs prior 8 weeks.
+- check_data(start_date, end_date): check missing days and duplicate rows.
+- split_metric(target_week, window=8): decompose revenue change into order_effect and aov_effect.
+- scan_segments(target_week, window=8): scan category, customer_state, and seller shares vs prior 8 weeks.
+- check_basket_and_price(target_week, window=8): check items per order (basket) and category unit prices.
+- drill_down(target_week, dimension, top_n=10, window=8, filters=None): drill down by category, customer_state, seller, or payment_type.
+
+Rules:
+- You have at most 6 tool steps.
+- Never attribute the whole revenue change to a single cause unless a tool result directly supports that exact full amount.
+- For duplicate rows, report `target_window_issues.duplicate_revenue_brl` as the BRL added by duplicates, and report the remaining change using `target_window_issues.remaining_change_vs_median_brl` and `target_window_issues.remaining_change_vs_mean_brl` directly from the tool output (never calculate it yourself).
+- Apply the same rule to all other causes (`segment_drop`, `basket_shrink`, `price_drop`, `missing_days`): report each cause's own tool-computed `estimated_impact_brl` separately from any remaining unexplained or organic change.
+- "Nothing unusual" and "Cannot tell" are valid answers when evidence does not support a specific cause.
+- Return ONLY a single valid JSON object with these exact keys:
+  {
+    "finding": "concise summary, or 'Nothing unusual', or 'Cannot tell'",
+    "predicted_cause_type": "nothing_wrong | cannot_tell | segment_drop | basket_shrink | price_drop | data_fault",
+    "top_1": {"dimension": "...", "segment": "..."} or null,
+    "top_3": [{"dimension": "...", "segment": "..."}],
+    "ranked_causes": [
+      {
+        "cause_type": "...",
+        "dimension": "...",
+        "segment": "...",
+        "estimated_impact_brl": 0.0,
+        "reason": "..."
+      }
+    ],
+    "evidence": [
+      {
+        "claim": "...",
+        "tool": "tool_name",
+        "sql": "SQL query or key from tool output"
+      }
+    ],
+    "confidence": "high | medium | low",
+    "what_cannot_be_told": "..."
+  }
+
+For predicted_cause_type and top_1/top_3:
+- Use "nothing_wrong" ONLY when there is no unusual change and no data fault (finding must be "Nothing unusual", ranked_causes=[], top_1=null, top_3=[]). Never use "nothing_wrong" if finding reports a spike, drop, or data fault, and never put "nothing_wrong" inside ranked_causes.
+- Use "cannot_tell" with top_1=null, top_3=[] when an unusual change or anomaly exists but its cause cannot be determined or does not fit the other cause types.
+- For "segment_drop" or "price_drop", populate top_1 and top_3 with {"dimension": ..., "segment": ...} (e.g. dimension="category", "customer_state", or "seller").
+- For "basket_shrink", use dimension="basket", segment="items_per_order".
+- For "data_fault", check check_data's target_window_issues (missing_days_count, orders_key_duplicates, order_items_key_duplicates, order_items_exact_duplicates) and use dimension="data_quality", segment="missing_days" or "duplicate_rows".
+"""
+
 
 def _extract_json(text: str) -> dict[str, Any]:
     """Parse JSON from model text, stripping optional markdown fences."""
@@ -226,8 +278,17 @@ def run_agent(
     *,
     llm_client: Any = None,
     max_steps: int = MAX_TOOL_STEPS,
+    agent_mode: str = "sensitive",
 ) -> dict[str, Any]:
-    """Investigate why revenue changed in `target_week` using up to 6 tool steps."""
+    """Investigate why revenue changed in `target_week` using up to 6 tool steps.
+
+    `agent_mode` may be `"sensitive"` (pre-runs all 4 baseline detectors and treats
+    flagged detector results as findings even when total revenue is normal) or
+    `"cautious"` (lets the LLM choose all tool calls from scratch).
+    """
+    if agent_mode not in ("sensitive", "cautious"):
+        raise ValueError(f"Unsupported agent_mode: {agent_mode!r}")
+
     if llm_client is None:
         api_key, model = get_gemini_settings()
         llm_client = GeminiClient(api_key=api_key, model=model, thinking_level="MEDIUM")
@@ -236,26 +297,35 @@ def run_agent(
 
     tool_trace: list[dict[str, Any]] = []
     tool_results: list[dict[str, Any]] = []
-    baseline_checks = [
-        ("compare_periods", {"target_week": target_week}),
-        ("check_data", {"start_date": target_week, "end_date": week_end}),
-        ("scan_segments", {"target_week": target_week}),
-        ("check_basket_and_price", {"target_week": target_week}),
-    ]
-    for t_name, t_args in baseline_checks:
-        res = execute_tool(db_path, t_name, t_args)
-        compact_res = _compact_tool_payload(res)
-        tool_trace.append({"tool": t_name, "args": t_args, "result": compact_res})
-        tool_results.append(res)
+    if agent_mode == "sensitive":
+        system_prompt = SYSTEM_PROMPT
+        baseline_checks = [
+            ("compare_periods", {"target_week": target_week}),
+            ("check_data", {"start_date": target_week, "end_date": week_end}),
+            ("scan_segments", {"target_week": target_week}),
+            ("check_basket_and_price", {"target_week": target_week}),
+        ]
+        for t_name, t_args in baseline_checks:
+            res = execute_tool(db_path, t_name, t_args)
+            compact_res = _compact_tool_payload(res)
+            tool_trace.append({"tool": t_name, "args": t_args, "result": compact_res})
+            tool_results.append(res)
 
-    remaining_steps = max(0, max_steps - len(tool_trace))
-    initial_prompt = (
-        f"Investigate revenue for target_week={target_week} (through {week_end}).\n"
-        "The 4 baseline checks have already been executed for you:\n"
-        + json.dumps(tool_trace, indent=2)
-        + f"\n\nYou have at most {remaining_steps} additional tool steps (e.g. split_metric or drill_down) "
-        "if needed, or return your final JSON answer directly."
-    )
+        remaining_steps = max(0, max_steps - len(tool_trace))
+        initial_prompt = (
+            f"Investigate revenue for target_week={target_week} (through {week_end}).\n"
+            "The 4 baseline checks have already been executed for you:\n"
+            + json.dumps(tool_trace, indent=2)
+            + f"\n\nYou have at most {remaining_steps} additional tool steps (e.g. split_metric or drill_down) "
+            "if needed, or return your final JSON answer directly."
+        )
+    else:
+        system_prompt = CAUTIOUS_SYSTEM_PROMPT
+        initial_prompt = (
+            f"Investigate revenue for target_week={target_week} (through {week_end}). "
+            f"You have at most {max_steps} tool steps. Start by checking the period "
+            "and data quality, then drill down if needed, and return your final JSON."
+        )
     contents: list[Any] = [llm_client.build_user_text_content(initial_prompt)]
 
     calls_before = llm_client.api_calls
@@ -264,7 +334,7 @@ def run_agent(
     while len(tool_trace) < max_steps:
         resp = llm_client.generate(
             contents,
-            system_instruction=SYSTEM_PROMPT,
+            system_instruction=system_prompt,
             tool_declarations=TOOL_DECLARATIONS,
         )
         if not resp.function_calls:
@@ -296,7 +366,7 @@ def run_agent(
         )
         final_resp = llm_client.generate(
             contents,
-            system_instruction=SYSTEM_PROMPT,
+            system_instruction=system_prompt,
             tool_declarations=None,
             response_mime_type="application/json",
         )
@@ -318,7 +388,7 @@ def run_agent(
         contents.append(llm_client.build_user_text_content(retry_prompt))
         retry_resp = llm_client.generate(
             contents,
-            system_instruction=SYSTEM_PROMPT,
+            system_instruction=system_prompt,
             tool_declarations=None,
             response_mime_type="application/json",
         )
@@ -338,6 +408,7 @@ def run_agent(
             f"Claim checker rejected ungrounded numbers after retry: {ungrounded}."
         )
 
+    parsed["agent_mode"] = agent_mode
     parsed["tool_steps_used"] = len(tool_trace)
     parsed["tools_called"] = [t["tool"] for t in tool_trace]
     parsed["tool_results"] = tool_trace
