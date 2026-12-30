@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2018-02-05 was 197,947.77 BRL, representing a normal 2.98% increase (+5,729.19 BRL) compared to the prior 8-week median of 192,218.58 BRL. The robust score of 0.16 indicates this is within expected weekly fluctuations.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue of 197,947.77 BRL is very close to the prior 8-week median of 192,218.58 BRL with a non-unusual robust score of 0.16.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "There is no unusual revenue deviation to investigate further.",
+  "baseline": "plain_llm",
+  "api_calls": 2
+}

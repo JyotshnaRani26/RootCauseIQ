@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2018-03-05 was 224,193.05 BRL, representing a modest 6.62% increase over the prior 8-week median. The anomaly detection flags this as not unusual (is_unusual: false), indicating normal business fluctuation.",
+  "predicted_cause_type": "cannot_tell",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "The target week revenue is 6.62% above the prior 8-week median and is flagged as not unusual.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "No unusual revenue drop or spike occurred; therefore, no specific negative root cause needs to be identified.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

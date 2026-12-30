@@ -1,0 +1,59 @@
+{
+  "finding": "Revenue for the target week was 124,570.67 BRL, representing a 9.5% decrease compared to the prior 8-week median, primarily driven by a drop in specific segments such as seller 53243585a1d6dc2643021fd1853d8905 and the computers category.",
+  "predicted_cause_type": "segment_drop",
+  "top_1": {
+    "dimension": "seller",
+    "segment": "53243585a1d6dc2643021fd1853d8905"
+  },
+  "top_3": [
+    {
+      "dimension": "seller",
+      "segment": "53243585a1d6dc2643021fd1853d8905"
+    },
+    {
+      "dimension": "category",
+      "segment": "computers"
+    },
+    {
+      "dimension": "state",
+      "segment": "SP"
+    }
+  ],
+  "ranked_causes": [
+    {
+      "cause_type": "segment_drop",
+      "dimension": "seller",
+      "segment": "53243585a1d6dc2643021fd1853d8905",
+      "estimated_impact_brl": 8697.44,
+      "reason": "Top seller revenue dropped by 8,697.44 BRL (-63.3%) vs baseline."
+    },
+    {
+      "cause_type": "segment_drop",
+      "dimension": "category",
+      "segment": "computers",
+      "estimated_impact_brl": 5183.36,
+      "reason": "Computers category revenue decreased by 5,183.36 BRL (-41.8%) vs baseline."
+    }
+  ],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 13880.8,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Seller 53243585a1d6dc2643021fd1853d8905 dropped by 8,697.44 BRL",
+      "tool": "summary_table",
+      "sql": ""
+    },
+    {
+      "claim": "Computers category dropped by 5,183.36 BRL",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "medium",
+  "what_cannot_be_told": "Exact root cause of why the specific seller and category experienced lower sales volume during this week.",
+  "baseline": "plain_llm",
+  "api_calls": 4
+}

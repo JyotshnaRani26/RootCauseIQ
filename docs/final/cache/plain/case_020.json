@@ -1,0 +1,23 @@
+{
+  "finding": "Target week revenue of 88,046.52 BRL is aligned with the prior 8-week median (85,018.96 BRL, +3.56%), indicating normal overall performance with no unusual deviation.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue is within a normal range compared to the prior 8-week median.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Detailed operational drivers behind offsetting category movements (such as the drop in small appliances and rise in housewares) since overall revenue is normal.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

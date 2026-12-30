@@ -1,0 +1,23 @@
+{
+  "finding": "Revenue for the week of 2018-06-18 was BRL 191,924.88, representing a 15.93% decrease from the prior 8-week median, but evaluated as within normal expected variation (is_unusual is false).",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Target revenue of 191924.88 is within normal statistical thresholds with is_unusual marked as false.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Detailed external factors or daily drivers behind minor fluctuations in categories like watches_gifts and garden_tools.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

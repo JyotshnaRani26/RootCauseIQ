@@ -1,0 +1,23 @@
+{
+  "finding": "Nothing unusual observed for week 2018-06-25 as the revenue drop of 14.46% falls within normal historical variation (robust score -0.65).",
+  "predicted_cause_type": "cannot_tell",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Overview indicates is_unusual is false with a robust score of -0.65.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Detailed root causes for minor normal week-to-week variations.",
+  "baseline": "plain_llm",
+  "api_calls": 1
+}

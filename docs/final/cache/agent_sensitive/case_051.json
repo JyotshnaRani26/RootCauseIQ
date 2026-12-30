@@ -1,0 +1,394 @@
+{
+  "finding": "Total weekly revenue for target week 2018-02-12 was normal overall (185,627.24 BRL vs prior 8-week mean of 185,495.87 BRL and median of 199,363.97 BRL, is_unusual: false), but a localized unit price spike occurred in the office_furniture category.",
+  "predicted_cause_type": "price_drop",
+  "top_1": {
+    "dimension": "category",
+    "segment": "office_furniture"
+  },
+  "top_3": [
+    {
+      "dimension": "category",
+      "segment": "office_furniture"
+    }
+  ],
+  "ranked_causes": [
+    {
+      "cause_type": "price_drop",
+      "dimension": "category",
+      "segment": "office_furniture",
+      "estimated_impact_brl": 1047.57,
+      "reason": "Office furniture unit price spiked by 101.89% to 296.53 BRL compared to the prior 8-week median of 146.88 BRL (robust score 6.1)."
+    }
+  ],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": -13736.73,
+    "attributed_impact_brl": 1047.57,
+    "remaining_change_brl": -14784.3
+  },
+  "evidence": [
+    {
+      "claim": "Office furniture unit price spiked by 101.89% to 296.53 BRL with an estimated impact of 1,047.57 BRL.",
+      "tool": "check_basket_and_price",
+      "sql": {
+        "basket_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2017-12-18',\n            DATE '2018-02-12',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_count), 0) AS total_items,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        COALESCE(w.orders, 0) AS orders,\n        COALESCE(w.total_items, 0) AS total_items,\n        COALESCE(w.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
+        "category_unit_price_weekly": "SELECT\n        r.week_start,\n        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,\n        COUNT(*) AS item_count,\n        COALESCE(SUM(i.price), 0.0) AS revenue\n    FROM order_items i\n    INNER JOIN order_revenue r ON i.order_id = r.order_id\n    LEFT JOIN products p ON i.product_id = p.product_id\n    LEFT JOIN product_category_name_translation t\n        ON p.product_category_name = t.product_category_name\n    WHERE r.is_valid_revenue_order\n      AND r.order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n    GROUP BY r.week_start, category"
+      }
+    },
+    {
+      "claim": "Total revenue was 185,627.24 BRL, with prior 8-week mean of 185,495.87 BRL and median of 199,363.97 BRL (is_unusual: false).",
+      "tool": "compare_periods",
+      "sql": {
+        "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2017-12-18',\n            DATE '2018-02-12',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
+      }
+    }
+  ],
+  "confidence": "medium",
+  "what_cannot_be_told": "While overall revenue is within normal statistical bounds (is_unusual: false), the exact market drivers behind the office_furniture unit price spike cannot be determined from sales data alone.",
+  "agent_mode": "sensitive",
+  "tool_steps_used": 5,
+  "tools_called": [
+    "compare_periods",
+    "check_data",
+    "scan_segments",
+    "check_basket_and_price",
+    "split_metric"
+  ],
+  "tool_results": [
+    {
+      "tool": "compare_periods",
+      "args": {
+        "target_week": "2018-02-12"
+      },
+      "result": {
+        "target_week": "2018-02-12",
+        "target_week_end": "2018-02-18",
+        "target_revenue": 185627.24,
+        "target_orders": 1611,
+        "target_aov": 115.22,
+        "baseline_weeks": [
+          "2017-12-18",
+          "2017-12-25",
+          "2018-01-01",
+          "2018-01-08",
+          "2018-01-15",
+          "2018-01-22",
+          "2018-01-29",
+          "2018-02-05"
+        ],
+        "baseline_week_revenues": [
+          129517.52,
+          101394.9,
+          183152.45,
+          237543.18,
+          222327.85,
+          211303.09,
+          195624.46,
+          203103.48
+        ],
+        "prior_8w_median": 199363.97,
+        "prior_8w_mean": 185495.87,
+        "prior_8w_mad": 19587.7,
+        "prior_8w_scaled_mad": 29040.72,
+        "diff_vs_median": -13736.73,
+        "pct_diff_vs_median": -6.89,
+        "diff_vs_mean": 131.37,
+        "pct_diff_vs_mean": 0.07,
+        "robust_score": -0.47,
+        "passes_score_threshold": false,
+        "passes_pct_threshold": false,
+        "is_unusual": false,
+        "direction": null,
+        "thresholds_used": {
+          "robust_score_threshold": 3.5,
+          "pct_change_threshold": 15.0,
+          "status": "provisional",
+          "note": "Tune only on building cases, never on locked test cases."
+        },
+        "tool": "compare_periods",
+        "window": 8,
+        "baseline_start": "2017-12-18",
+        "baseline_end": "2018-02-11",
+        "sql": {
+          "weekly_series": "WITH spine AS (\n        SELECT\n            gs.week_start::DATE AS week_start,\n            (gs.week_start::DATE + INTERVAL 6 DAY)::DATE AS week_end\n        FROM GENERATE_SERIES(\n            DATE '2017-12-18',\n            DATE '2018-02-12',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue,\n            COUNT(*) AS orders\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        s.week_end,\n        COALESCE(w.revenue, 0.0) AS revenue,\n        COALESCE(w.orders, 0) AS orders\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start"
+        }
+      }
+    },
+    {
+      "tool": "check_data",
+      "args": {
+        "start_date": "2018-02-12",
+        "end_date": "2018-02-18"
+      },
+      "result": {
+        "tool": "check_data",
+        "start_date": "2018-02-12",
+        "end_date": "2018-02-18",
+        "total_calendar_days": 7,
+        "missing_days_count": 0,
+        "missing_days": [],
+        "duplicate_checks": [
+          {
+            "table": "customers",
+            "key_columns": [
+              "customer_id"
+            ],
+            "total_rows": 99441,
+            "distinct_keys": 99441,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "orders",
+            "key_columns": [
+              "order_id"
+            ],
+            "total_rows": 99441,
+            "distinct_keys": 99441,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "order_items",
+            "key_columns": [
+              "order_id",
+              "order_item_id"
+            ],
+            "total_rows": 112650,
+            "distinct_keys": 112650,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "order_payments",
+            "key_columns": [
+              "order_id",
+              "payment_sequential"
+            ],
+            "total_rows": 103886,
+            "distinct_keys": 103886,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "order_reviews",
+            "key_columns": [
+              "review_id",
+              "order_id"
+            ],
+            "total_rows": 99224,
+            "distinct_keys": 99224,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "products",
+            "key_columns": [
+              "product_id"
+            ],
+            "total_rows": 32951,
+            "distinct_keys": 32951,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "sellers",
+            "key_columns": [
+              "seller_id"
+            ],
+            "total_rows": 3095,
+            "distinct_keys": 3095,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          },
+          {
+            "table": "product_category_name_translation",
+            "key_columns": [
+              "product_category_name"
+            ],
+            "total_rows": 71,
+            "distinct_keys": 71,
+            "duplicate_key_excess_rows": 0,
+            "exact_full_row_duplicates": 0
+          }
+        ],
+        "tables_with_key_duplicates": [],
+        "tables_with_exact_duplicates": [],
+        "has_issues": false,
+        "sql": {
+          "missing_days": "WITH spine AS (\n        SELECT gs.day::DATE AS day\n        FROM GENERATE_SERIES(\n            DATE '2018-02-12',\n            DATE '2018-02-18',\n            INTERVAL 1 DAY\n        ) AS gs(day)\n    ),\n    daily AS (\n        SELECT\n            order_purchase_date AS day,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-02-18'\n        GROUP BY order_purchase_date\n    )\n    SELECT\n        s.day,\n        COALESCE(d.orders, 0) AS orders,\n        COALESCE(d.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN daily d USING (day)\n    WHERE COALESCE(d.orders, 0) = 0\n    ORDER BY s.day",
+          "duplicates_customers": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT customer_id FROM customers)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM customers)) AS distinct_rows\n        FROM customers",
+          "duplicates_geolocation": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT geolocation_zip_code_prefix, geolocation_lat, geolocation_lng FROM geolocation)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM geolocation)) AS distinct_rows\n        FROM geolocation",
+          "duplicates_orders": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT order_id FROM orders)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM orders)) AS distinct_rows\n        FROM orders",
+          "duplicates_order_items": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, order_item_id FROM order_items)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM order_items)) AS distinct_rows\n        FROM order_items",
+          "duplicates_order_payments": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, payment_sequential FROM order_payments)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM order_payments)) AS distinct_rows\n        FROM order_payments",
+          "duplicates_order_reviews": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT review_id, order_id FROM order_reviews)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM order_reviews)) AS distinct_rows\n        FROM order_reviews",
+          "duplicates_products": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT product_id FROM products)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM products)) AS distinct_rows\n        FROM products",
+          "duplicates_sellers": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT seller_id FROM sellers)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM sellers)) AS distinct_rows\n        FROM sellers",
+          "duplicates_product_category_name_translation": "SELECT\n            COUNT(*) AS total_rows,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT product_category_name FROM product_category_name_translation)) AS distinct_keys,\n            (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM product_category_name_translation)) AS distinct_rows\n        FROM product_category_name_translation",
+          "target_window_orders_duplicates": "SELECT\n        COUNT(*) AS total_rows,\n        COUNT(DISTINCT order_id) AS distinct_keys\n    FROM orders\n    WHERE CAST(order_purchase_timestamp AS DATE)\n        BETWEEN DATE '2018-02-12' AND DATE '2018-02-18'",
+          "target_window_order_items_duplicates": "WITH window_items AS (\n        SELECT i.*\n        FROM order_items i\n        INNER JOIN orders o ON i.order_id = o.order_id\n        WHERE CAST(o.order_purchase_timestamp AS DATE)\n            BETWEEN DATE '2018-02-12' AND DATE '2018-02-18'\n    )\n    SELECT\n        COUNT(*) AS total_rows,\n        (SELECT COUNT(*) FROM (SELECT DISTINCT order_id, order_item_id FROM window_items)) AS distinct_keys,\n        (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM window_items)) AS distinct_rows\n    FROM window_items",
+          "target_window_duplicate_revenue_brl": "WITH dup_groups AS (\n        SELECT\n            i.order_id,\n            i.order_item_id,\n            COUNT(*) AS row_cnt,\n            MAX(i.price) AS unit_price\n        FROM order_items i\n        INNER JOIN orders o ON i.order_id = o.order_id\n        WHERE o.order_status NOT IN ('canceled', 'unavailable')\n          AND CAST(o.order_purchase_timestamp AS DATE)\n              BETWEEN DATE '2018-02-12' AND DATE '2018-02-18'\n        GROUP BY i.order_id, i.order_item_id\n        HAVING COUNT(*) > 1\n    )\n    SELECT COALESCE(SUM((row_cnt - 1) * unit_price), 0.0) AS duplicate_revenue_brl\n    FROM dup_groups"
+        },
+        "reference_table_duplicate_checks": [
+          {
+            "table": "geolocation",
+            "key_columns": [
+              "geolocation_zip_code_prefix",
+              "geolocation_lat",
+              "geolocation_lng"
+            ],
+            "total_rows": 1000163,
+            "distinct_keys": 720154,
+            "duplicate_key_excess_rows": 280009,
+            "exact_full_row_duplicates": 261831
+          }
+        ],
+        "target_window_issues": {
+          "start_date": "2018-02-12",
+          "end_date": "2018-02-18",
+          "missing_days_count": 0,
+          "missing_days": [],
+          "orders_total_rows": 1640,
+          "orders_key_duplicates": 0,
+          "order_items_total_rows": 1877,
+          "order_items_key_duplicates": 0,
+          "order_items_exact_duplicates": 0,
+          "duplicate_revenue_brl": 0.0,
+          "target_week_revenue_brl": 185627.24,
+          "revenue_excluding_duplicates_brl": 185627.24,
+          "prior_8w_median_brl": 199363.97,
+          "prior_8w_mean_brl": 185495.87,
+          "remaining_change_vs_median_brl": -13736.73,
+          "remaining_change_vs_mean_brl": 131.37,
+          "has_issues": false
+        }
+      }
+    },
+    {
+      "tool": "scan_segments",
+      "args": {
+        "target_week": "2018-02-12"
+      },
+      "result": {
+        "tool": "scan_segments",
+        "target_week": "2018-02-12",
+        "target_week_end": "2018-02-18",
+        "baseline_start": "2017-12-18",
+        "baseline_end": "2018-02-11",
+        "window": 8,
+        "dimensions": [
+          "category",
+          "customer_state",
+          "seller"
+        ],
+        "checked_segments_count": 28,
+        "filtered_out_count": 1239,
+        "flagged_count": 0,
+        "flagged_segments": [],
+        "has_issues": false,
+        "thresholds_used": {
+          "min_median_revenue": 3500.0,
+          "min_active_weeks": 6,
+          "score_threshold": 6.0,
+          "pct_change_threshold": 50.0
+        },
+        "sql": {
+          "total_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2017-12-18',\n            DATE '2018-02-12',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY week_start\n    )\n    SELECT s.week_start, COALESCE(w.revenue, 0.0) AS total_revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
+          "segment_weekly_category": "SELECT\n            r.week_start,\n            COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS segment,\n            SUM(i.price) AS revenue\n        FROM order_items i\n        INNER JOIN order_revenue r ON i.order_id = r.order_id\n        LEFT JOIN products p ON i.product_id = p.product_id\n        LEFT JOIN product_category_name_translation t\n            ON p.product_category_name = t.product_category_name\n        WHERE r.is_valid_revenue_order\n          AND r.order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY r.week_start, segment",
+          "segment_weekly_customer_state": "SELECT\n            r.week_start,\n            COALESCE(r.customer_state, 'unknown') AS segment,\n            SUM(r.item_revenue) AS revenue\n        FROM order_revenue r\n        WHERE r.is_valid_revenue_order\n          AND r.order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY r.week_start, segment",
+          "segment_weekly_seller": "SELECT\n            r.week_start,\n            COALESCE(i.seller_id, 'unknown') AS segment,\n            SUM(i.price) AS revenue\n        FROM order_items i\n        INNER JOIN order_revenue r ON i.order_id = r.order_id\n        WHERE r.is_valid_revenue_order\n          AND r.order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY r.week_start, segment"
+        }
+      }
+    },
+    {
+      "tool": "check_basket_and_price",
+      "args": {
+        "target_week": "2018-02-12"
+      },
+      "result": {
+        "tool": "check_basket_and_price",
+        "target_week": "2018-02-12",
+        "target_week_end": "2018-02-18",
+        "baseline_start": "2017-12-18",
+        "baseline_end": "2018-02-11",
+        "window": 8,
+        "basket": {
+          "flagged": false,
+          "direction": null,
+          "target_items_per_order": 1.1546,
+          "prior_8w_median_items_per_order": 1.1304,
+          "pct_diff_vs_median": 2.14,
+          "robust_score": 2.52,
+          "estimated_impact_brl": 3889.17
+        },
+        "checked_categories_count": 19,
+        "filtered_out_categories_count": 49,
+        "flagged_categories_count": 1,
+        "flagged_category_prices": [
+          {
+            "dimension": "category",
+            "segment": "office_furniture",
+            "direction": "spike",
+            "target_unit_price": 296.53,
+            "prior_8w_median_unit_price": 146.88,
+            "target_item_count": 7,
+            "pct_diff_vs_median": 101.89,
+            "robust_score": 6.1,
+            "estimated_impact_brl": 1047.57
+          }
+        ],
+        "has_issues": true,
+        "thresholds_used": {
+          "basket_score_threshold": 3.5,
+          "basket_pct_threshold": 5.0,
+          "min_category_items": 20,
+          "min_active_weeks": 6,
+          "price_score_threshold": 6.0,
+          "price_pct_threshold": 30.0
+        },
+        "sql": {
+          "basket_weekly": "WITH spine AS (\n        SELECT gs.week_start::DATE AS week_start\n        FROM GENERATE_SERIES(\n            DATE '2017-12-18',\n            DATE '2018-02-12',\n            INTERVAL 7 DAY\n        ) AS gs(week_start)\n    ),\n    weekly AS (\n        SELECT\n            week_start,\n            COUNT(*) AS orders,\n            COALESCE(SUM(item_count), 0) AS total_items,\n            COALESCE(SUM(item_revenue), 0.0) AS revenue\n        FROM order_revenue\n        WHERE is_valid_revenue_order\n          AND order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n        GROUP BY week_start\n    )\n    SELECT\n        s.week_start,\n        COALESCE(w.orders, 0) AS orders,\n        COALESCE(w.total_items, 0) AS total_items,\n        COALESCE(w.revenue, 0.0) AS revenue\n    FROM spine s\n    LEFT JOIN weekly w USING (week_start)\n    ORDER BY s.week_start",
+          "category_unit_price_weekly": "SELECT\n        r.week_start,\n        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,\n        COUNT(*) AS item_count,\n        COALESCE(SUM(i.price), 0.0) AS revenue\n    FROM order_items i\n    INNER JOIN order_revenue r ON i.order_id = r.order_id\n    LEFT JOIN products p ON i.product_id = p.product_id\n    LEFT JOIN product_category_name_translation t\n        ON p.product_category_name = t.product_category_name\n    WHERE r.is_valid_revenue_order\n      AND r.order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-18'\n    GROUP BY r.week_start, category"
+        }
+      }
+    },
+    {
+      "tool": "split_metric",
+      "args": {
+        "target_week": "2018-02-12"
+      },
+      "result": {
+        "tool": "split_metric",
+        "method": "symmetric_midpoint",
+        "target_week": "2018-02-12",
+        "target_week_end": "2018-02-18",
+        "baseline_start": "2017-12-18",
+        "baseline_end": "2018-02-11",
+        "window": 8,
+        "baseline": {
+          "revenue": 185495.86625000215,
+          "orders": 1425.875,
+          "aov": 130.09265626369924
+        },
+        "target": {
+          "revenue": 185627.23999999935,
+          "orders": 1611.0,
+          "aov": 115.22485412787049
+        },
+        "total_change": 131.37374999720487,
+        "total_pct_change": 0.07082300681576689,
+        "order_effect": 22707.202055619673,
+        "aov_effect": -22575.82830562247,
+        "order_effect_share_pct": 17284.428629085185,
+        "aov_effect_share_pct": -17184.42862908519,
+        "reconciliation_diff": -3.637978807091713e-12,
+        "sql": {
+          "period_totals": "SELECT\n        'baseline' AS period,\n        COALESCE(SUM(item_revenue), 0.0) / 8.0 AS revenue,\n        COUNT(*) / 8.0 AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2017-12-18' AND DATE '2018-02-11'\n    UNION ALL\n    SELECT\n        'target' AS period,\n        COALESCE(SUM(item_revenue), 0.0) AS revenue,\n        COUNT(*)::DOUBLE AS orders\n    FROM order_revenue\n    WHERE is_valid_revenue_order\n      AND order_purchase_date BETWEEN DATE '2018-02-12' AND DATE '2018-02-18'"
+        }
+      }
+    }
+  ],
+  "api_calls": 2,
+  "claim_check_passed": true,
+  "claim_rejections": []
+}

@@ -1,0 +1,23 @@
+{
+  "finding": "Target week revenue of BRL 92,448.77 is within normal range compared to the prior 8 weeks median of BRL 107,410.07, and is_unusual is marked as false.",
+  "predicted_cause_type": "nothing_wrong",
+  "top_1": null,
+  "top_3": [],
+  "ranked_causes": [],
+  "attribution_summary": {
+    "total_change_vs_baseline_brl": null,
+    "attributed_impact_brl": 0,
+    "remaining_change_brl": null
+  },
+  "evidence": [
+    {
+      "claim": "Overview indicates is_unusual is false with a robust score of -1.45.",
+      "tool": "summary_table",
+      "sql": ""
+    }
+  ],
+  "confidence": "high",
+  "what_cannot_be_told": "Detailed intra-week daily fluctuations or specific external market drivers.",
+  "baseline": "plain_llm",
+  "api_calls": 3
+}
