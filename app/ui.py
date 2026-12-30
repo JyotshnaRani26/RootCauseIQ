@@ -1,6 +1,7 @@
 """Shared UI styling, readable labels, headline formatting, and investigation runner."""
 
 from datetime import date, timedelta
+import html
 import json
 from pathlib import Path
 import sys
@@ -175,6 +176,50 @@ def inject_custom_css() -> None:
             margin: 0.85rem 0 1.25rem 0;
         }}
 
+        .rcq-kpi-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0.75rem;
+            margin: 0.5rem 0 1.1rem 0;
+        }}
+        .rcq-kpi-card {{
+            background: #FFFFFF;
+            border: 1px solid {LINE};
+            border-radius: 10px;
+            padding: 0.9rem 1.05rem;
+            min-width: 0;
+        }}
+        .rcq-kpi-label {{
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: {MUTED};
+            margin-bottom: 0.3rem;
+            line-height: 1.3;
+        }}
+        .rcq-kpi-value {{
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: clamp(1.15rem, 2vw, 1.45rem);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: {NAVY};
+            line-height: 1.25;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }}
+        .rcq-kpi-delta {{
+            font-size: 0.84rem;
+            font-weight: 500;
+            margin-top: 0.25rem;
+            line-height: 1.35;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }}
+        .rcq-kpi-delta-pos {{ color: {TEAL}; }}
+        .rcq-kpi-delta-neg {{ color: {RED}; }}
+        .rcq-kpi-delta-neutral {{ color: {MUTED}; }}
+
         div[data-testid="stMetric"] {{
             background: #FFFFFF;
             border: 1px solid {LINE};
@@ -229,6 +274,10 @@ def inject_custom_css() -> None:
             }}
             .rcq-hero h1 {{
                 font-size: 1.55rem !important;
+            }}
+            .rcq-kpi-grid {{
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 0.6rem;
             }}
         }}
         </style>
@@ -483,3 +532,149 @@ def list_saved_agent_runs() -> list[dict[str, Any]]:
             except Exception:
                 continue
     return runs
+
+
+READABLE_CAUSE_TYPES: dict[str, str] = {
+    "segment_drop": "Segment drop",
+    "data_fault": "Data fault",
+    "basket_shrink": "Basket shrink",
+    "price_drop": "Price drop",
+    "cannot_tell": "Cannot tell",
+    "nothing_wrong": "Nothing unusual",
+}
+
+
+def render_kpi_cards(cards: list[dict[str, Any]]) -> None:
+    """Render responsive wrapping KPI cards so money values never truncate."""
+    parts = ['<div class="rcq-kpi-grid">']
+    for card in cards:
+        label = html.escape(str(card.get("label", "")))
+        value = html.escape(str(card.get("value", "")))
+        delta = card.get("delta")
+        tone = card.get("delta_tone", "neutral")
+        tone_cls = {
+            "pos": "rcq-kpi-delta-pos",
+            "neg": "rcq-kpi-delta-neg",
+        }.get(tone, "rcq-kpi-delta-neutral")
+        delta_html = (
+            f'<div class="rcq-kpi-delta {tone_cls}">{html.escape(str(delta))}</div>'
+            if delta
+            else ""
+        )
+        parts.append(
+            f'<div class="rcq-kpi-card">'
+            f'<div class="rcq-kpi-label">{label}</div>'
+            f'<div class="rcq-kpi-value">{value}</div>'
+            f"{delta_html}"
+            f"</div>"
+        )
+    parts.append("</div>")
+    st.markdown("".join(parts), unsafe_allow_html=True)
+
+
+def render_ranked_causes_table(ranked_causes: list[dict[str, Any]]) -> None:
+    """Render ranked causes with readable headers, formatted numbers, and hidden internals."""
+    import pandas as pd
+
+    rows: list[dict[str, Any]] = []
+    has_pct = False
+    has_reason = False
+    for c in ranked_causes:
+        pct_val = c.get("pct_diff_vs_median")
+        if pct_val is None:
+            pct_val = c.get("share_pct_diff")
+        if pct_val is not None:
+            has_pct = True
+        reason = c.get("reason")
+        if reason:
+            has_reason = True
+        cause_raw = str(c.get("cause_type", ""))
+        row: dict[str, Any] = {
+            "cause_type": READABLE_CAUSE_TYPES.get(cause_raw, cause_raw),
+            "dimension": str(c.get("dimension", "")),
+            "segment": str(c.get("segment", "")),
+            "estimated_impact_brl": (
+                float(c["estimated_impact_brl"])
+                if c.get("estimated_impact_brl") is not None
+                else None
+            ),
+        }
+        if has_pct or pct_val is not None:
+            row["pct_change"] = float(pct_val) if pct_val is not None else None
+        if has_reason or reason:
+            row["reason"] = str(reason or "")
+        rows.append(row)
+
+    df = pd.DataFrame(rows)
+    col_cfg: dict[str, Any] = {
+        "cause_type": st.column_config.TextColumn("Cause Type"),
+        "dimension": st.column_config.TextColumn("Dimension"),
+        "segment": st.column_config.TextColumn("Segment"),
+        "estimated_impact_brl": st.column_config.NumberColumn(
+            "Estimated Impact (BRL)", format="R$ %.2f"
+        ),
+    }
+    if "pct_change" in df.columns:
+        col_cfg["pct_change"] = st.column_config.NumberColumn(
+            "Change (%)", format="%.1f%%"
+        )
+    if "reason" in df.columns:
+        col_cfg["reason"] = st.column_config.TextColumn("Reason")
+
+    st.dataframe(
+        df,
+        column_config=col_cfg,
+        width="stretch",
+        hide_index=True,
+    )
+
+
+def render_drill_down_table(rows: list[dict[str, Any]]) -> None:
+    """Render a dimension drill-down table with readable names and formatted numbers."""
+    import pandas as pd
+
+    clean_rows: list[dict[str, Any]] = []
+    for r in rows:
+        b_share = r.get("baseline_share")
+        clean_rows.append(
+            {
+                "segment": r.get("segment"),
+                "baseline_revenue": r.get("baseline_revenue"),
+                "target_revenue": r.get("target_revenue"),
+                "change": r.get("change"),
+                "pct_change": r.get("pct_change"),
+                "baseline_share": (
+                    float(b_share) * 100.0 if b_share is not None else None
+                ),
+                "excess_change": r.get("excess_change"),
+                "share_of_total_change_pct": r.get("share_of_total_change_pct"),
+            }
+        )
+
+    df = pd.DataFrame(clean_rows)
+    col_cfg = {
+        "segment": st.column_config.TextColumn("Segment"),
+        "baseline_revenue": st.column_config.NumberColumn(
+            "Prior 8-Week Mean (BRL)", format="R$ %.2f"
+        ),
+        "target_revenue": st.column_config.NumberColumn(
+            "Target Week (BRL)", format="R$ %.2f"
+        ),
+        "change": st.column_config.NumberColumn("Change (BRL)", format="R$ %.2f"),
+        "pct_change": st.column_config.NumberColumn("Change (%)", format="%.1f%%"),
+        "baseline_share": st.column_config.NumberColumn(
+            "Baseline Share (%)", format="%.1f%%"
+        ),
+        "excess_change": st.column_config.NumberColumn(
+            "Excess Change (BRL)", format="R$ %.2f"
+        ),
+        "share_of_total_change_pct": st.column_config.NumberColumn(
+            "Share of Total Change (%)", format="%.1f%%"
+        ),
+    }
+    st.dataframe(
+        df,
+        column_config=col_cfg,
+        width="stretch",
+        hide_index=True,
+    )

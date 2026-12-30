@@ -16,6 +16,9 @@ from app.ui import (
     get_streamlit_gemini_settings,
     list_saved_agent_runs,
     load_all_weeks_summary,
+    render_drill_down_table,
+    render_kpi_cards,
+    render_ranked_causes_table,
     resolve_db_path,
     run_detector_investigation,
 )
@@ -260,22 +263,34 @@ def render_investigate() -> None:
     split_res = report["split_metric"]
     active_result = agent_override if agent_override is not None else report
 
-    # KPI row (full non-truncated BRL values)
-    k1, k2, k3, k4, k5 = st.columns(5)
-    k1.metric("Target Revenue", f"R$ {cmp_res['target_revenue']:,.2f}")
-    k2.metric(
-        "vs Prior 8w Median",
-        f"R$ {cmp_res['diff_vs_median']:+,.2f}",
-        delta=f"{cmp_res['pct_diff_vs_median']:+.2f}%",
-    )
-    k3.metric("Orders", f"{cmp_res['target_orders']:,}")
-    k4.metric(
-        "Average Order Value",
-        f"R$ {cmp_res['target_aov']:,.2f}" if cmp_res["target_aov"] is not None else "N/A",
-    )
-    k5.metric(
-        "Robust Score",
-        f"{cmp_res['robust_score']:+.2f}" if cmp_res["robust_score"] is not None else "N/A",
+    # KPI row (full non-truncated BRL values, wraps cleanly on mobile)
+    diff_val = cmp_res["diff_vs_median"]
+    pct_val = cmp_res["pct_diff_vs_median"]
+    render_kpi_cards(
+        [
+            {
+                "label": "Target Revenue",
+                "value": f"R$ {cmp_res['target_revenue']:,.2f}",
+            },
+            {
+                "label": "vs Prior 8w Median",
+                "value": f"R$ {diff_val:+,.2f}",
+                "delta": f"{pct_val:+.1f}%",
+                "delta_tone": "neg" if diff_val < 0 else ("pos" if diff_val > 0 else "neutral"),
+            },
+            {
+                "label": "Orders",
+                "value": f"{cmp_res['target_orders']:,}",
+            },
+            {
+                "label": "Average Order Value",
+                "value": f"R$ {cmp_res['target_aov']:,.2f}" if cmp_res["target_aov"] is not None else "N/A",
+            },
+            {
+                "label": "Robust Score",
+                "value": f"{cmp_res['robust_score']:+.2f}" if cmp_res["robust_score"] is not None else "N/A",
+            },
+        ]
     )
 
     # Headline leading with total change
@@ -314,7 +329,7 @@ def render_investigate() -> None:
     ranked = active_result.get("ranked_causes") or []
     if ranked:
         st.subheader("Ranked Causes")
-        st.dataframe(pd.DataFrame(ranked), use_container_width=True, hide_index=True)
+        render_ranked_causes_table(ranked)
 
     # Waterfall & weekly context
     w_col, c_col = st.columns(2)
@@ -352,7 +367,7 @@ def render_investigate() -> None:
                 if metric_choice == "change"
                 else drill_res["by_excess_change"]
             )
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            render_drill_down_table(rows)
             all_seg_df = pd.DataFrame(drill_res["all_segments"])
             st.download_button(
                 label=f"Download {DIMENSION_LABELS[dim]} CSV",

@@ -4,7 +4,6 @@ from typing import Any
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-import streamlit.components.v1 as components
 
 from app.ui import (
     AMBER,
@@ -14,6 +13,7 @@ from app.ui import (
     RED,
     TEAL,
     load_all_weeks_summary,
+    render_kpi_cards,
     resolve_db_path,
     run_detector_investigation,
 )
@@ -93,40 +93,17 @@ def _plotly_overview_weekly(all_weeks: list[dict[str, Any]], featured_week: str)
     return fig
 
 
-def _render_countup_metric(label: str, target_value: float, subtext: str) -> None:
-    """Render one subtle count-up headline number that respects prefers-reduced-motion."""
-    formatted_final = f"R$ {target_value:,.2f}"
-    components.html(
-        f"""
-        <div style="background:#FFFFFF;border:1px solid {LINE};border-radius:10px;padding:1rem 1.25rem;
-                    font-family:'IBM Plex Sans',-apple-system,sans-serif;color:{NAVY};">
-            <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;
-                        letter-spacing:0.06em;color:{MUTED};margin-bottom:0.25rem;">{label}</div>
-            <div id="rcq-num" style="font-family:'Source Serif 4',Georgia,serif;font-size:1.95rem;
-                        font-weight:700;font-variant-numeric:tabular-nums;color:{NAVY};">{formatted_final}</div>
-            <div style="font-size:0.86rem;color:{RED};font-weight:500;margin-top:0.2rem;">{subtext}</div>
-        </div>
-        <script>
-        (function() {{
-            const el = document.getElementById('rcq-num');
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const endVal = {target_value:.2f};
-            if (reduced || !el) return;
-            const start = performance.now();
-            const duration = 650;
-            function step(now) {{
-                const t = Math.min(1, (now - start) / duration);
-                const eased = 1 - Math.pow(1 - t, 3);
-                const cur = endVal * eased;
-                el.textContent = 'R$ ' + cur.toLocaleString('en-US', {{minimumFractionDigits: 2, maximumFractionDigits: 2}});
-                if (t < 1) requestAnimationFrame(step);
-                else el.textContent = '{formatted_final}';
-            }}
-            requestAnimationFrame(step);
-        }})();
-        </script>
-        """,
-        height=118,
+def _render_featured_metric(label: str, target_value: float, subtext: str, is_drop: bool) -> None:
+    """Render the featured headline metric in a wrapping card that never clips on mobile."""
+    render_kpi_cards(
+        [
+            {
+                "label": label,
+                "value": f"R$ {target_value:,.2f}",
+                "delta": subtext,
+                "delta_tone": "neg" if is_drop else "pos",
+            }
+        ]
     )
 
 
@@ -160,10 +137,11 @@ def render_overview() -> None:
 
     col_left, col_right = st.columns([1.25, 1])
     with col_left:
-        _render_countup_metric(
+        _render_featured_metric(
             f"Featured Example · Week of {featured_week}",
             cmp_res["target_revenue"],
             f"{cmp_res['pct_diff_vs_median']:+.1f}% ({cmp_res['diff_vs_median']:+,.2f} BRL) vs prior 8-week median",
+            is_drop=cmp_res["diff_vs_median"] < 0,
         )
         st.markdown(
             f"""

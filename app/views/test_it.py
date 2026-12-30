@@ -11,6 +11,8 @@ import streamlit as st
 from app.ui import (
     get_streamlit_gemini_settings,
     load_all_weeks_summary,
+    render_kpi_cards,
+    render_ranked_causes_table,
     resolve_db_path,
     run_detector_investigation,
 )
@@ -294,20 +296,30 @@ def render_test_it() -> None:
     if planted_kind != "nothing_wrong" and verdict == "Missed":
         st.info(_too_small_explanation(planted_kind))
 
-    b1, b2, b3 = st.columns(3)
-    b1.metric("Original Week Revenue", f"R$ {baseline_cmp['target_revenue']:,.2f}")
     delta_planted = mut_cmp["target_revenue"] - baseline_cmp["target_revenue"]
-    b2.metric(
-        "Mutated Week Revenue",
-        f"R$ {mut_cmp['target_revenue']:,.2f}",
-        delta=f"{delta_planted:+,.2f} BRL",
-    )
     score_str = f"{mut_cmp['robust_score']:+.2f}" if mut_cmp["robust_score"] is not None else "N/A"
-    b3.metric("Mutated Robust Score", score_str)
+    render_kpi_cards(
+        [
+            {
+                "label": "Original Week Revenue",
+                "value": f"R$ {baseline_cmp['target_revenue']:,.2f}",
+            },
+            {
+                "label": "Mutated Week Revenue",
+                "value": f"R$ {mut_cmp['target_revenue']:,.2f}",
+                "delta": f"{delta_planted:+,.2f} BRL",
+                "delta_tone": "neg" if delta_planted < 0 else ("pos" if delta_planted > 0 else "neutral"),
+            },
+            {
+                "label": "Mutated Robust Score",
+                "value": score_str,
+            },
+        ]
+    )
 
     if det["ranked_causes"]:
         st.subheader("Detected Causes")
-        st.dataframe(pd.DataFrame(det["ranked_causes"]), use_container_width=True, hide_index=True)
+        render_ranked_causes_table(det["ranked_causes"])
 
     with st.expander("Technical details", expanded=False):
         st.markdown(f"**Planted recipe ({LABEL_BY_KIND[planted_kind]})**")
@@ -321,4 +333,4 @@ def render_test_it() -> None:
         st.subheader("Live Gemini Agent Result")
         st.write(f"**Finding:** {ar['finding']} (API calls: {ar['api_calls']})")
         if ar.get("ranked_causes"):
-            st.dataframe(pd.DataFrame(ar["ranked_causes"]), use_container_width=True, hide_index=True)
+            render_ranked_causes_table(ar["ranked_causes"])
